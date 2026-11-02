@@ -134,6 +134,11 @@ def deliver(d):
     res_mail = send_mail(cfg, f"Заявка {clean(d.get('code'), 20)}: {clean(d.get('service'), 60)} — {clean(d.get('name'), 40)}", text)
     log({"t": time.strftime("%Y-%m-%d %H:%M:%S"), "lead": d, "max": res_max, "mail": res_mail})
     print(time.strftime("%F %T"), d.get("code"), "max:", res_max, "| mail:", res_mail, flush=True)
+    try:   # копия заявки в CRM (если CRM установлена); ошибки не мешают доставке
+        urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8097/internal/lead", data=json.dumps(d).encode(),
+                               headers={"Content-Type": "application/json"}), timeout=3).read()
+    except Exception:
+        pass
 
 
 def log(rec):

@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>CRM · Носовихинские бани</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0a0907;--s1:#12100c;--s2:#1a1712;--s3:#231f18;--line:rgba(236,230,217,.09);--line2:rgba(236,230,217,.16);
+--bone:#ece6d9;--dim:rgba(236,230,217,.66);--faint:rgba(236,230,217,.42);--brass:#c9a473;--oak:#a4b64a;--ember:#e07a48;
+--c1:#3987e5;--c2:#d95926;--c3:#199e70;--c4:#c98500;--c5:#d55181;--c6:#9085e9;
+--good:#5fb36b;--warn:#d9a43a;--bad:#e06a5a;--r:12px;--ff:"Onest",system-ui,sans-serif;--fd:"Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--night);color:var(--bone);font:14px/1.45 var(--ff);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--brass);text-decoration:none}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside{background:var(--s1);border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.logo{font:500 italic 26px/1 var(--fd);color:var(--bone);padding:0 10px 4px}
+.logo small{display:block;font:500 10px/1.6 var(--ff);letter-spacing:.2em;text-transform:uppercase;color:var(--brass);font-style:normal;margin-top:6px}
+nav{margin-top:22px;display:flex;flex-direction:column;gap:2px}
+nav button{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;color:var(--dim);text-align:left;transition:background .15s,color .15s}
+nav button svg{width:18px;height:18px;flex:none;opacity:.8}
+nav button:hover{background:var(--s2);color:var(--bone)}
+nav button.on{background:var(--s3);color:var(--bone)}
+nav button.on svg{color:var(--brass);opacity:1}
+nav .sep{height:1px;background:var(--line);margin:10px 8px}
+.who{margin-top:auto;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+.who b{display:block;font-weight:500}.who span{color:var(--faint);font-size:12px}
+.who button{color:var(--brass);font-size:12px;margin-top:6px}
+main{min-width:0;padding:22px 30px 60px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.top h1{font:500 italic 34px/1.1 var(--fd);letter-spacing:-.01em;margin-right:auto}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line2);color:var(--dim)}
+.pill.demo{border-color:rgba(201,164,115,.5);color:var(--brass)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:9px;background:var(--s3);border:1px solid var(--line2);font-weight:500;font-size:13px;white-space:nowrap}
+.btn:hover{border-color:var(--brass)}
+.btn.pri{background:var(--brass);color:#16120c;border-color:var(--brass)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:6px 11px;font-size:12px}
+.btn.ghost{background:none}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:default}
+input,select,textarea{background:var(--s1);border:1px solid var(--line2);border-radius:9px;padding:9px 12px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--brass)}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--dim)}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);font-weight:500;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card h3 .r{margin-left:auto;text-transform:none;letter-spacing:0;color:var(--faint);font-size:12px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}.g21{grid-template-columns:2fr 1fr}.g12{grid-template-columns:1fr 2fr}
+.kpi .l{font-size:12px;color:var(--dim)}
+.kpi .v{font:500 30px/1.15 var(--fd);margin-top:6px;letter-spacing:-.01em;font-variant-numeric:lining-nums}
+.kpi .d{font-size:12px;margin-top:4px;color:var(--faint)}
+.up{color:var(--good)}.down{color:var(--bad)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-weight:500;color:var(--faint);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:var(--s2)}
+.tbl th.num,.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}
+.st i{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.st.new i{background:var(--c1)}.st.confirmed i{background:var(--warn)}.st.paid i{background:var(--good)}.st.arrived i{background:var(--brass)}.st.done i{background:var(--faint)}.st.cancelled i,.st.no_show i{background:var(--bad)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.muted{color:var(--faint)}.dim{color:var(--dim)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 12px;border-radius:99px;border:1px solid var(--line2);font-size:12px;color:var(--dim)}
+.chip.on{background:var(--bone);color:#16120c;border-color:var(--bone)}
+.ins{display:flex;gap:12px;padding:14px;border-radius:10px;background:var(--s2);border:1px solid var(--line)}
+.ins+.ins{margin-top:10px}
+.ins .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;font-size:14px}
+.ins.warn .ic{background:rgba(217,164,58,.15);color:var(--warn)}.ins.idea .ic{background:rgba(201,164,115,.15);color:var(--brass)}.ins.info .ic{background:rgba(57,135,229,.15);color:var(--c1)}
+.ins b{font-weight:500;display:block}.ins p{color:var(--dim);font-size:13px;margin-top:2px}
+.ins ul{list-style:none;margin-top:6px;font-size:12px;color:var(--faint)}
+.ins .act{margin-top:8px;font-size:12px;color:var(--brass)}
+.list .it{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.list .it:last-child{border:0}
+.list .t{font:500 18px/1 var(--fd);width:52px;flex:none}
+.list .m{flex:1;min-width:0}.list .m b{font-weight:500}.list .m div{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* шахматка */
+.board{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--s1)}
+.bgrid{position:relative;min-width:980px}
+.bh{display:grid;position:sticky;top:0;background:var(--s1);z-index:3;border-bottom:1px solid var(--line2)}
+.bh div{font-size:11px;color:var(--faint);padding:8px 0 8px 6px;border-left:1px solid var(--line)}
+.lane{display:grid;border-bottom:1px solid var(--line);position:relative;min-height:74px}
+.lane .nm{padding:10px 12px;font-size:13px;border-right:1px solid var(--line2);position:sticky;left:0;background:var(--s1);z-index:2}
+.lane .nm small{display:block;color:var(--faint);font-size:11px}
+.lane .cell{border-left:1px solid var(--line);cursor:copy}
+.lane .cell:hover{background:rgba(201,164,115,.06)}
+.lane.sub{min-height:44px}.lane.sub .nm{font-size:12px;color:var(--dim)}
+.sect{padding:8px 12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);background:var(--s2);border-bottom:1px solid var(--line)}
+.blk{position:absolute;top:6px;bottom:6px;border-radius:8px;padding:6px 9px;font-size:12px;overflow:hidden;cursor:pointer;border:1px solid rgba(255,255,255,.12);box-shadow:0 0 0 2px var(--s1);transition:transform .12s}
+.blk:hover{transform:translateY(-1px);z-index:2}
+.blk b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk span{opacity:.85;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
+.blk.st-new{border-style:dashed}.blk.st-done{opacity:.55}.blk.st-no_show{opacity:.35;text-decoration:line-through}
+.nowline{position:absolute;top:0;bottom:0;width:2px;background:var(--ember);z-index:4;pointer-events:none}
+/* панели */
+.drawer{position:fixed;inset:0 0 0 auto;width:min(520px,100%);background:var(--s1);border-left:1px solid var(--line2);z-index:50;transform:translateX(100%);transition:transform .25s;overflow:auto;padding:24px}
+.drawer.on{transform:none}
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.veil.on{opacity:1;pointer-events:auto}
+.drawer h2{font:500 italic 30px/1.1 var(--fd)}
+.x{position:absolute;top:18px;right:18px;font-size:22px;color:var(--dim);width:34px;height:34px;border-radius:8px}
+.x:hover{background:var(--s3)}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;font-size:13px;margin:16px 0}
+.kv dt{color:var(--faint)}
+.sum{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sum.big{font-size:16px;border:0}
+.paylink{margin-top:12px;padding:12px;border-radius:10px;background:var(--s2);border:1px dashed var(--brass);font-size:12px;word-break:break-all}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bone);color:#16120c;padding:10px 18px;border-radius:10px;font-weight:500;opacity:0;transition:.25s;z-index:99;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.svcrow{display:grid;grid-template-columns:1fr 150px 90px 28px;gap:8px;align-items:center;margin-top:8px}
+/* графики */
+.chart{position:relative}
+.chart svg{display:block;width:100%;overflow:visible}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-bottom:10px}
+.tip{position:absolute;pointer-events:none;background:var(--bone);color:#16120c;padding:8px 10px;border-radius:8px;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.tip b{font-weight:600}
+.hbar{display:grid;grid-template-columns:150px 1fr 120px;align-items:center;gap:12px;font-size:13px;padding:6px 0}
+.hbar .tr{height:10px;background:var(--s3);border-radius:4px;overflow:hidden}
+.hbar .fl{height:100%;border-radius:0 4px 4px 0}
+.heat{display:grid;grid-template-columns:28px repeat(14,1fr);gap:2px;font-size:10px;color:var(--faint)}
+.heat div{height:26px;border-radius:3px;display:grid;place-items:center}
+.int{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--line)}
+.int:last-child{border:0}
+.int .lg{width:42px;height:42px;border-radius:10px;background:var(--s3);display:grid;place-items:center;font-weight:600;color:var(--brass);flex:none}
+.int b{font-weight:500}.int p{font-size:13px;color:var(--dim);margin-top:3px}
+.ok{color:var(--good)}.wait{color:var(--warn)}
+/* вход */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(80% 60% at 50% 0%,#211b12,var(--night))}
+.login .box{width:min(440px,100%);text-align:center}
+.login h1{font:500 italic 44px/1.05 var(--fd);margin:18px 0 8px}
+.login p{color:var(--dim)}
+.roles{display:grid;gap:10px;margin-top:26px;text-align:left}
+.roles button{padding:16px 18px;border-radius:12px;border:1px solid var(--line2);background:var(--s1);display:flex;justify-content:space-between;align-items:center}
+.roles button:hover{border-color:var(--brass)}
+.roles small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
+.empty{padding:30px;text-align:center;color:var(--faint)}
+@media (max-width:1100px){.g4{grid-template-columns:1fr 1fr}.g21,.g12,.g3{grid-template-columns:1fr}}
+@media (max-width:760px){.app{grid-template-columns:1fr}aside{position:fixed;bottom:0;top:auto;height:auto;width:100%;z-index:30;flex-direction:row;padding:6px;border-right:0;border-top:1px solid var(--line)}
+ aside .logo,aside .who,nav .sep{display:none}nav{flex-direction:row;margin:0;overflow-x:auto;width:100%}nav button{flex-direction:column;gap:2px;font-size:10px;padding:6px 8px}
+ main{padding:16px 16px 90px}.g2,.g4{grid-template-columns:1fr}.top h1{font-size:28px}.kv{grid-template-columns:110px 1fr}.svcrow{grid-template-columns:1fr 90px 28px}.svcrow select:nth-child(2){display:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="veil" id="veil"></div>
+<div class="drawer" id="drawer"></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const rub=n=>(Math.round(n||0)).toLocaleString('ru-RU').replace(/,/g,' ')+' ₽';
+const krub=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace('.',',')+' млн ₽':n>=1e3?Math.round(n/1e3)+' тыс ₽':rub(n);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addDays=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
+const WD=['вс','пн','вт','ср','чт','пт','сб'];
+const dlabel=s=>{const d=new Date(s+'T12:00');return `${WD[d.getDay()]}, ${d.getDate()} ${['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][d.getMonth()]}`};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
+async function api(p,body){const r=await fetch('/api/crm/'+p,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const j=await r.json();if(r.status===401){S.user=null;render();throw 'auth'}if(!r.ok)throw j.error||'Ошибка';return j}
+const I={today:'<path d="M3 12h4l3 8 4-16 3 8h4"/>',board:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',bookings:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+guests:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-4-5.5"/>',staff:'<path d="M12 2l3 6 6 1-4.5 4 1 6.5L12 16l-5.5 3.5 1-6.5L3 9l6-1z"/>',
+analytics:'<path d="M3 20h18M6 16v-5M11 16V7M16 16v-8M21 16V4"/>',certs:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M8 15h3"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
+const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+const NAV=[['today','Сегодня'],['board','Шахматка'],['bookings','Брони'],['guests','Гости'],['staff','Персонал'],['analytics','Аналитика'],['certs','Сертификаты'],['settings','Интеграции']];
+const ACCESS={owner:NAV.map(n=>n[0]),admin:['today','board','bookings','guests','staff','certs','settings'],banshchik:['board','bookings']};
+const S={user:null,view:location.hash.slice(1).split('?')[0]||'today',date:null,meta:null,cache:{}};
+const ST={new:'Новая',confirmed:'Подтверждена',paid:'Предоплата',arrived:'Гости в бане',done:'Завершена',cancelled:'Отменена',no_show:'Не пришли'};
+const st=s=>`<span class="st ${s}"><i></i>${ST[s]||s}</span>`;
+
+async function boot(){const m=await (await fetch('/api/crm/me')).json();S.user=m.user;S.demo=m.demo;S.yk=m.yk;S.receipt=m.receipt;if(S.user){S.meta=await api('meta');S.date=S.meta.now.slice(0,10)}render()}
+function render(){
+ if(!S.user)return renderLogin();
+ const allow=ACCESS[S.user.role];if(!allow.includes(S.view))S.view=allow[0];
+ $('#root').innerHTML=`<div class="app"><aside><div class="logo">Носовихинские<br>бани<small>CRM · управление</small></div><nav>${NAV.filter(n=>allow.includes(n[0])).map((n,i)=>(i==6?'<div class="sep"></div>':'')+`<button data-v="${n[0]}" class="${S.view==n[0]?'on':''}">${icon(n[0])}<span>${n[1]}</span></button>`).join('')}</nav>
+ <div class="who"><b>${esc(S.user.name)}</b><span>${S.user.role_ru}</span><br><button id="logout">Сменить роль</button></div></aside><main id="main"></main></div>`;
+ $$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));$('#logout').onclick=async()=>{await api('logout',{});S.user=null;render()};
+ VIEWS[S.view]().catch(e=>{if(e!=='auth')$('#main').innerHTML=`<div class="empty">${esc(e)}</div>`});
+}
+function go(v,qs=''){S.view=v;S.qs=new URLSearchParams(qs);history.replaceState(null,'','#'+v+(qs?'?'+qs:''));render();scrollTo(0,0)}
+function head(t,extra=''){return `<div class="top"><h1>${t}</h1>${S.demo?'<span class="pill demo">Демо-данные</span>':''}${extra}</div>`}
+function renderLogin(){
+ $('#root').innerHTML=`<div class="login"><div class="box"><div class="pill demo">Демо-версия</div><h1>Носовихинские бани</h1><p>CRM для бань: брони, гости, персонал, аналитика и онлайн-оплата</p>
+ <div class="roles">${[['owner','Владелец','Вся аналитика, финансы, зарплаты'],['admin','Администратор','Брони, гости, касса, сертификаты'],['banshchik','Банщик','Своё расписание и процедуры']].map(r=>`<button data-r="${r[0]}"><span><b>${r[1]}</b><small>${r[2]}</small></span><span style="color:var(--brass)">→</span></button>`).join('')}</div>
+ <p class="muted" style="margin-top:22px;font-size:12px">В боевой версии — вход по логину и паролю, у каждого сотрудника свои права</p></div></div>`;
+ $$('.roles button').forEach(b=>b.onclick=async()=>{const r=await api('login',{role:b.dataset.r});S.user=r.user;S.meta=await api('meta');S.date=S.meta.now.slice(0,10);S.view=b.dataset.r=='banshchik'?'board':'today';render()});
+}
+
+/* ---------- графики ---------- */
+function stackBars(el,rows,keys,names,colors,{h=220,fmtY=krub,fmtX=d=>d.slice(8)}={}){
+ const W=el.clientWidth||700,P={l:56,r:8,t:8,b:26},iw=W-P.l-P.r,ih=h-P.t-P.b;
+ const tot=rows.map(r=>keys.reduce((s,k)=>s+r[k],0)),mx=Math.max(...tot,1)*1.08;
+ const step=mx/4,mag=10**Math.floor(Math.log10(step)),nice=[1,2,2.5,5,10].find(m=>m*mag>=step)*mag,top=nice*4;
+ const bw=iw/rows.length,gap=Math.min(6,bw*.25),y=v=>P.t+ih-ih*v/top;
+ let s=`<svg viewBox="0 0 ${W} ${h}" height="${h}">`;
+ for(let i=0;i<=4;i++){const v=nice*i;s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(236,230,217,${i?0.07:0.2})"/><text x="${P.l-8}" y="${y(v)+4}" fill="rgba(236,230,217,.45)" font-size="11" text-anchor="end">${i?fmtY(v).replace(' ₽',''):'0'}</text>`}
+ const every=Math.ceil(rows.length/12);
+ rows.forEach((r,i)=>{let acc=0;const x=P.l+i*bw+gap/2,w=bw-gap;
+  keys.forEach((k,j)=>{const v=r[k];if(!v)return;const y1=y(acc+v),y0=y(acc);const last=j==keys.length-1||keys.slice(j+1).every(kk=>!r[kk]);
+   s+=last?`<path d="M${x},${y0-1}V${y1+3}q0,-3 3,-3h${w-6}q3,0 3,3V${y0-1}z" fill="${colors[j]}"/>`:`<rect x="${x}" y="${y1+1}" width="${w}" height="${Math.max(0,y0-y1-2)}" fill="${colors[j]}"/>`;acc+=v});
+  if(i%every==0)s+=`<text x="${x+w/2}" y="${h-8}" fill="rgba(236,230,217,.45)" font-size="11" text-anchor="middle">${fmtX(r.date)}</text>`;
+  s+=`<rect class="hit" data-i="${i}" x="${P.l+i*bw}" y="${P.t}" width="${bw}" height="${ih}" fill="transparent"/>`});
+ s+='</svg>';
+ el.innerHTML=`<div class="legend">${keys.length>1?names.map((n,j)=>`<span><i class="dot" style="background:${colors[j]}"></i>${n}</span>`).join(''):''}</div>${s}<div class="tip"></div>`;
+ const tip=$('.tip',el);$$('.hit',el).forEach(r=>{r.onmousemove=e=>{const d=rows[+r.dataset.i];tip.innerHTML=`<b>${dlabel(d.date)}</b><br>`+keys.map((k,j)=>`<i class="dot" style="background:${colors[j]}"></i>${names[j]}: ${rub(d[k])}`).join('<br>')+(keys.length>1?`<br><b>Всего: ${rub(keys.reduce((s,k)=>s+d[k],0))}</b>`:'');
+  const b=el.getBoundingClientRect();let lx=e.clientX-b.left+14;if(lx>b.width-200)lx-=230;tip.style.left=lx+'px';tip.style.top=(e.clientY-b.top-10)+'px';tip.style.opacity=1};r.onmouseleave=()=>tip.style.opacity=0});
+}
+function heat(el,hm){const mx=Math.max(...hm.flat(),1);const wd=['пн','вт','ср','чт','пт','сб','вс'];
+ el.innerHTML=`<div class="heat"><div></div>${Array.from({length:14},(_,h)=>`<div>${h+9}</div>`).join('')}${hm.map((r,d)=>`<div>${wd[d]}</div>`+r.map((v,h)=>{const t=v/mx;return `<div title="${wd[d]} ${h+9}:00 — ${v} занятых часов" style="background:rgba(201,164,115,${(0.06+t*.85).toFixed(2)});color:${t>.55?'#16120c':'transparent'}">${v}</div>`}).join('')).join('')}</div>
+ <div class="row muted" style="font-size:11px;margin-top:8px">меньше <span style="display:inline-block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,rgba(201,164,115,.06),rgba(201,164,115,.91))"></span> больше занятых часов</div>`}
+
+/* ---------- СЕГОДНЯ ---------- */
+const VIEWS={};
+VIEWS.today=async()=>{
+ const d=await api('today');const w=d.week,p=d.prev;
+ const delta=(a,b)=>{if(!b)return '';const v=Math.round(100*(a-b)/b);return `<span class="${v>=0?'up':'down'}">${v>=0?'▲':'▼'} ${Math.abs(v)}%</span> к прошлой неделе`};
+ $('#main').innerHTML=head('Сегодня, '+dlabel(S.date),`<button class="btn pri" id="nb">+ Новая бронь</button>`)+`
+ <div class="grid g4">
+  <div class="card kpi"><div class="l">Выручка за 7 дней</div><div class="v">${krub(w.revenue)}</div><div class="d">${delta(w.revenue,p.revenue)}</div></div>
+  <div class="card kpi"><div class="l">Брони бань и кабинетов</div><div class="v">${w.bookings}</div><div class="d">${delta(w.bookings,p.bookings)}</div></div>
+  <div class="card kpi"><div class="l">Средний чек брони</div><div class="v">${rub(w.avg_check)}</div><div class="d">${delta(w.avg_check,p.avg_check)}</div></div>
+  <div class="card kpi"><div class="l">Гостей в общем зале</div><div class="v">${w.visits}</div><div class="d">${delta(w.visits,p.visits)}</div></div>
+ </div>
+ <div class="grid g21" style="margin-top:16px">
+  <div class="card"><h3>Выручка по дням<span class="r">последние 7 дней</span></h3><div class="chart" id="ch"></div></div>
+  <div class="card"><h3>Сегодня в работе</h3><div class="kpi"><div class="l">Броней на сегодня</div><div class="v">${d.today.n}</div></div>
+   <div class="sum"><span class="dim">Сумма броней</span><b>${rub(d.today.s)}</b></div><div class="sum"><span class="dim">Уже оплачено</span><b>${rub(d.today.pd)}</b></div>
+   <div class="sum"><span class="dim">К оплате на месте</span><b>${rub(d.today.s-d.today.pd)}</b></div>
+   <h3 style="margin-top:18px">Задачи</h3>${d.tasks.map(t=>`<label class="row" style="padding:6px 0;font-size:13px;gap:10px;flex-wrap:nowrap"><input type="checkbox" data-t="${t.id}" style="width:auto"><span>${esc(t.title)}<br><span class="muted" style="font-size:11px">${t.sname?esc(t.sname)+' · ':''}до ${t.due.slice(8)}.${t.due.slice(5,7)}</span></span></label>`).join('')||'<div class="muted">Нет задач</div>'}</div>
+ </div>
+ <div class="grid g2" style="margin-top:16px">
+  <div class="card"><h3>Помощник<span class="r">подсказки по данным</span></h3>${d.insights.map(i=>`<div class="ins ${i.level}"><div class="ic">${i.level=='warn'?'!':i.level=='idea'?'✦':'i'}</div><div><b>${esc(i.title)}</b><p>${esc(i.text)}</p>${i.list?`<ul>${i.list.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}${i.action&&ACCESS[S.user.role].includes(i.action.split('?')[0])?`<button class="act" data-go="${i.action}">Открыть →</button>`:''}</div></div>`).join('')}</div>
+  <div class="card"><h3>Ближайшие брони<span class="r"><a href="#board" data-go="board">шахматка →</a></span></h3><div class="list">${d.next.map(b=>`<div class="it" data-b="${b.id}"><div class="t">${b.start.slice(11)}</div><i class="dot" style="background:${b.color}"></i><div class="m"><b>${esc(b.rname)}</b> · ${esc(b.gname)}<div>${b.start.slice(8,10)}.${b.start.slice(5,7)} до ${b.end.slice(11)} · ${b.guests} гост. · ${rub(b.total)}</div></div>${st(b.status)}</div>`).join('')||'<div class="empty">Броней нет</div>'}</div>
+   <h3 style="margin-top:18px">Лента</h3>${d.feed.map(f=>`<div style="font-size:12px;padding:5px 0;border-bottom:1px solid var(--line)"><span class="muted">${f.at.slice(5)}</span> · ${esc(f.what)}</div>`).join('')||'<div class="muted" style="font-size:12px">Новые заявки с сайта и оплаты появятся здесь</div>'}</div>
+ </div>`;
+ stackBars($('#ch'),d.spark,['bookings','hall','rest'],['Брони бань и услуги','Общий зал','Ресторан (iiko)'],['var(--c1)','var(--c4)','var(--c3)'].map(c=>getComputedStyle(document.body).getPropertyValue(c.slice(4,-1))),{h:300,fmtX:dd=>WD[new Date(dd+'T12:00').getDay()]+' '+dd.slice(8)});
+ $('#nb').onclick=()=>editBooking({});
+ $$('[data-b]').forEach(e=>e.onclick=()=>openBooking(e.dataset.b));$$('[data-go]').forEach(e=>e.onclick=ev=>{ev.preventDefault();const [v,q]=e.dataset.go.split('?');go(v,q||'')});
+ $$('[data-t]').forEach(c=>c.onchange=async()=>{await api('tasks',{id:+c.dataset.t,done:c.checked});c.closest('label').style.opacity=.4;toast('Задача выполнена')});
+};
+
+/* ---------- ШАХМАТКА ---------- */
+VIEWS.board=async()=>{
+ const d=await api('board?date='+S.date);const R=S.meta.resources,o=d.open,c=d.close,H=c-o,cols=`200px repeat(${H*2},minmax(34px,1fr))`;
+ const staffOn=S.meta.staff.filter(s=>s.role!='admin'&&d.shifts.some(x=>x.staff_id==s.id));
+ $('#main').innerHTML=head('Шахматка',`<div class="row"><button class="btn sm" id="pv">←</button><input type="date" id="dt" value="${S.date}" style="width:160px"><button class="btn sm" id="nx">→</button><button class="btn sm ghost" id="td">Сегодня</button></div>${S.user.role!='banshchik'?'<button class="btn pri" id="nb">+ Бронь</button>':''}`)+`
+ <div class="row muted" style="margin:-8px 0 14px;font-size:12px">${dlabel(S.date)} · работаем ${o}:00–${c}:00 · нажмите на свободную ячейку, чтобы создать бронь</div>
+ <div class="board"><div class="bgrid" id="bg">
+  <div class="bh" style="grid-template-columns:${cols}"><div style="border:0"></div>${Array.from({length:H},(_,i)=>`<div style="grid-column:span 2">${o+i}:00</div>`).join('')}</div>
+  <div class="sect">Бани, кабинеты, чан</div>
+  ${R.map(r=>`<div class="lane" data-r="${r.id}" style="grid-template-columns:${cols}"><div class="nm"><i class="dot" style="background:${r.color}"></i>${esc(r.name)}<small>${rub(r.price)} / ${r.unit} · до ${r.cap} гостей</small></div>${Array.from({length:H*2},(_,i)=>`<div class="cell" data-t="${o+Math.floor(i/2)}:${i%2?'30':'00'}"></div>`).join('')}</div>`).join('')}
+  <div class="sect">Мастера на смене</div>
+  ${staffOn.map(s=>`<div class="lane sub" data-s="${s.id}" style="grid-template-columns:${cols}"><div class="nm">${esc(s.name)}<small>${s.role=='masseur'?'массажист':'банщик'}</small></div>${Array.from({length:H*2},()=>`<div class="cell" style="cursor:default"></div>`).join('')}</div>`).join('')||'<div class="empty">Смены не назначены</div>'}
+ </div></div>
+ <div class="row muted" style="margin-top:12px;font-size:12px;gap:18px">${['new','confirmed','paid','arrived','done'].map(s=>st(s)).join('')}<span>пунктир — новая заявка, ждёт подтверждения</span></div>`;
+ const bg=$('#bg'),nmW=200;
+ const place=(lane,start,end,html,bgc,cls,click)=>{const W=lane.clientWidth-nmW;const t2x=t=>{const [h,m]=t.split(':').map(Number);return nmW+W*((h+m/60)-o)/H};
+  const e=document.createElement('div');e.className='blk '+cls;e.style.left=t2x(start)+2+'px';e.style.width=Math.max(40,t2x(end)-t2x(start)-4)+'px';e.style.background=bgc;e.innerHTML=html;e.title=e.textContent;if(click)e.onclick=click;lane.appendChild(e)};
+ const draw=()=>{$$('.blk,.nowline',bg).forEach(e=>e.remove());
+  d.bookings.forEach(b=>{const lane=$(`.lane[data-r="${b.resource_id}"]`,bg);if(!lane)return;const r=R.find(r=>r.id==b.resource_id);
+   place(lane,b.start.slice(11),b.end.slice(11),`<b>${esc(b.gname||'Гость')}</b><span>${b.start.slice(11)}–${b.end.slice(11)} · ${b.guests} гост. · ${b.paid>=b.prepay?'оплачено '+rub(b.paid):'<u>без предоплаты</u>'}</span>${b.svc?`<span>${esc(b.svc)}</span>`:''}`,`color-mix(in srgb, ${r.color} 42%, #12100c)`,'st-'+b.status,()=>openBooking(b.id))});
+  d.items.forEach(i=>{const lane=$(`.lane[data-s="${i.staff_id}"]`,bg);if(!lane)return;const s=S.meta.services.find(s=>s.id==i.service_id);const dur=(s&&s.dur)||30;const [h,m]=i.start.slice(11).split(':').map(Number);const em=h*60+m+dur;
+   const r=R.find(r=>r.id==i.resource_id);place(lane,i.start.slice(11),`${Math.floor(em/60)}:${pad(em%60)}`,`<b>${esc(i.name)}</b><span>${esc(r?r.name:'')}</span>`,'#2a251c','',()=>openBooking(i.booking_id))});
+  if(S.date==S.meta.now.slice(0,10)){const n=new Date();const hh=n.getHours()+n.getMinutes()/60;if(hh>o&&hh<c){const W=bg.clientWidth-nmW;const l=document.createElement('div');l.className='nowline';l.style.left=nmW+W*(hh-o)/H+'px';bg.appendChild(l)}}};
+ draw();addEventListener('resize',draw,{once:true});
+ if(S.user.role!='banshchik')$$('.lane[data-r] .cell',bg).forEach(cl=>cl.onclick=()=>editBooking({resource_id:+cl.parentNode.dataset.r,date:S.date,time:cl.dataset.t.padStart(5,'0')}));
+ const setD=v=>{S.date=v;VIEWS.board()};$('#dt').onchange=e=>setD(e.target.value);$('#pv').onclick=()=>setD(addDays(S.date,-1));$('#nx').onclick=()=>setD(addDays(S.date,1));$('#td').onclick=()=>setD(S.meta.now.slice(0,10));
+ if($('#nb'))$('#nb').onclick=()=>editBooking({date:S.date});
+};
+
+/* ---------- БРОНИ ---------- */
+VIEWS.bookings=async()=>{
+ const qs=S.qs||new URLSearchParams(location.hash.split('?')[1]||'');const f={from:qs.get('from')||S.meta.now.slice(0,10),to:qs.get('to')||addDays(S.meta.now.slice(0,10),14),status:qs.get('status')||'',q:qs.get('q')||''};
+ const load=async()=>{const rows=await api('bookings?'+new URLSearchParams(f));
+  $('#bl').innerHTML=rows.length?`<table class="tbl"><thead><tr><th>Код</th><th>Дата и время</th><th>Баня</th><th>Гость</th><th>Источник</th><th>Статус</th><th class="num">Сумма</th><th class="num">Оплачено</th></tr></thead><tbody>${rows.map(b=>`<tr class="click" data-b="${b.id}"><td class="muted">${b.code}</td><td>${dlabel(b.start.slice(0,10))}, ${b.start.slice(11)}–${b.end.slice(11)}</td><td><i class="dot" style="background:${b.color}"></i>${esc(b.rname)}</td><td>${esc(b.gname)}<div class="muted" style="font-size:12px">${esc(b.gphone)}</div></td><td class="dim">${esc(b.source)}</td><td>${st(b.status)}</td><td class="num">${rub(b.total)}</td><td class="num ${b.paid>=b.prepay?'':'down'}">${rub(b.paid)}</td></tr>`).join('')}</tbody></table>
+  <div class="muted" style="margin-top:10px;font-size:12px">${rows.length} броней · на сумму ${rub(rows.reduce((s,b)=>s+b.total,0))}</div>`:'<div class="empty">Ничего не найдено</div>';
+  $$('[data-b]').forEach(e=>e.onclick=()=>openBooking(e.dataset.b))};
+ $('#main').innerHTML=head('Брони',S.user.role!='banshchik'?'<button class="btn pri" id="nb">+ Новая бронь</button>':'')+`
+ <div class="card"><div class="row" style="margin-bottom:14px"><input id="q" placeholder="Имя, телефон или код брони" value="${esc(f.q)}" style="max-width:280px"><input type="date" id="f1" value="${f.from}" style="width:160px"><span class="muted">—</span><input type="date" id="f2" value="${f.to}" style="width:160px"></div>
+ <div class="chips" id="chips">${[['','Все'],['nopay','Без предоплаты'],['new','Новые'],['paid','С предоплатой'],['arrived','В бане'],['done','Завершены'],['cancelled','Отменены']].map(c=>`<button class="chip ${f.status==c[0]?'on':''}" data-s="${c[0]}">${c[1]}</button>`).join('')}</div><div id="bl" style="margin-top:14px;overflow:auto"></div></div>`;
+ let tm;$('#q').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{f.q=e.target.value;load()},250)};$('#f1').onchange=e=>{f.from=e.target.value;load()};$('#f2').onchange=e=>{f.to=e.target.value;load()};
+ $$('#chips .chip').forEach(c=>c.onclick=()=>{f.status=c.dataset.s;if(f.status=='done'||f.status=='cancelled'){f.from=addDays(S.meta.now.slice(0,10),-30);$('#f1').value=f.from}$$('#chips .chip').forEach(x=>x.classList.toggle('on',x==c));load()});
+ if($('#nb'))$('#nb').onclick=()=>editBooking({});load();
+};
+
+/* ---------- карточка брони ---------- */
+function drawer(html){const d=$('#drawer');d.innerHTML='<button class="x" id="dx">×</button>'+html;d.classList.add('on');$('#veil').classList.add('on');$('#dx').onclick=closeDrawer;d.scrollTop=0}
+function closeDrawer(){$('#drawer').classList.remove('on');$('#veil').classList.remove('on')}
+$('#veil').onclick=closeDrawer;addEventListener('keydown',e=>{if(e.key=='Escape')closeDrawer()});
+async function openBooking(id){
+ const b=await api('bookings/'+id);const due=Math.max(0,b.total-b.paid),pre=Math.max(0,b.prepay-b.paid),can=S.user.role!='banshchik';
+ const nextAct={new:[['confirmed','Подтвердить']],confirmed:[],paid:[['arrived','Гости пришли']],arrived:[['done','Завершить визит']]}[b.status]||[];
+ drawer(`<div class="muted" style="font-size:12px">${b.code} · создана ${b.created.slice(0,16)} · ${esc(b.source)}</div><h2 style="margin-top:6px">${esc(b.rname)}</h2>
+ <div class="row" style="margin-top:8px">${st(b.status)}</div>
+ <dl class="kv"><dt>Когда</dt><dd>${dlabel(b.start.slice(0,10))}, ${b.start.slice(11)}–${b.end.slice(11)}</dd><dt>Гость</dt><dd><a href="#" id="gl">${esc(b.gname)}</a><br><a href="tel:${esc(b.gphone)}">${esc(b.gphone)}</a> · бонусов ${rub(b.gbonus)}</dd><dt>Гостей</dt><dd>${b.guests}</dd>${b.comment?`<dt>Комментарий</dt><dd>${esc(b.comment)}</dd>`:''}</dl>
+ <div class="card" style="padding:14px"><h3>Состав</h3><div class="sum"><span>${esc(b.rname)}, ${b.start.slice(11)}–${b.end.slice(11)}</span><span>${rub(b.total-b.items.reduce((s,i)=>s+i.price*i.qty,0))}</span></div>
+ ${b.items.map(i=>`<div class="sum"><span>${esc(i.name)} <span class="muted">· ${i.start.slice(11)}${i.sname?' · '+esc(i.sname):''}</span></span><span>${rub(i.price*i.qty)}</span></div>`).join('')}
+ <div class="sum big"><b>Итого</b><b>${rub(b.total)}</b></div><div class="sum"><span class="dim">Предоплата ${S.meta.prepay_pct}%</span><span>${rub(b.prepay)}</span></div><div class="sum"><span class="dim">Оплачено</span><span class="${b.paid>=b.prepay?'up':'down'}">${rub(b.paid)}</span></div><div class="sum" style="border:0"><span class="dim">Остаток</span><b>${rub(due)}</b></div></div>
+ ${b.payments.length?`<div style="margin-top:14px">${b.payments.map(p=>`<div class="sum" style="font-size:12px"><span>${p.created.slice(5)} · ${esc(p.method)}</span><span class="${p.status=='succeeded'?'ok':p.status=='pending'?'wait':'down'}">${rub(p.amount)} · ${p.status=='succeeded'?'оплачено':p.status=='pending'?'ждём оплату':'отменён'}</span></div>`).join('')}</div>`:''}
+ <div id="pl"></div>
+ ${can?`<div class="row" style="margin-top:18px">${nextAct.map(a=>`<button class="btn pri" data-st="${a[0]}">${a[1]}</button>`).join('')}
+ ${due>0&&!['cancelled','no_show','done'].includes(b.status)?`<button class="btn" id="paylink">Ссылка на оплату ${rub(pre||due)}</button><button class="btn" id="cash">Принять оплату</button>`:''}
+ ${!['done','cancelled','no_show'].includes(b.status)?`<button class="btn ghost" id="edit">Изменить</button><button class="btn ghost danger" data-st="cancelled">Отменить</button>${b.status!='arrived'?'<button class="btn ghost danger" data-st="no_show">Не пришли</button>':''}`:''}</div>`:''}`);
+ $('#gl').onclick=e=>{e.preventDefault();openGuest(b.guest_id)};
+ $$('[data-st]').forEach(x=>x.onclick=async()=>{await api(`bookings/${id}/status`,{status:x.dataset.st});toast(ST[x.dataset.st]);openBooking(id);refresh()});
+ if($('#paylink'))$('#paylink').onclick=async()=>{const r=await api(`bookings/${id}/pay`,{amount:pre||due});const url=r.url.startsWith('http')?r.url:location.origin+r.url;
+  $('#pl').innerHTML=`<div class="paylink"><b>${r.mode=='demo'?'Демо-оплата':'ЮKassa'}: ссылка на ${rub(r.amount)}</b><br><a href="${url}" target="_blank">${esc(url)}</a><div class="row" style="margin-top:8px"><button class="btn sm" id="cp">Скопировать</button><a class="btn sm" target="_blank" href="https://wa.me/${b.gphone.replace(/\D/g,'').replace(/^8/,'7')}?text=${encodeURIComponent(`Здравствуйте! Ваша бронь ${b.code} в Носовихинских банях: ${b.rname}, ${dlabel(b.start.slice(0,10))} ${b.start.slice(11)}. Предоплата ${rub(r.amount)}: ${url}`)}">Отправить в WhatsApp</a></div></div>`;
+  $('#cp').onclick=()=>{navigator.clipboard.writeText(url);toast('Ссылка скопирована')}};
+ if($('#cash'))$('#cash').onclick=()=>{$('#pl').innerHTML=`<div class="paylink row"><input id="am" type="number" value="${due}" style="width:120px"><select id="mt" style="width:150px"><option>Карта</option><option>Наличные</option><option>Сертификат</option><option>Бонусы</option></select><button class="btn pri sm" id="ok">Провести</button></div>`;
+  $('#ok').onclick=async()=>{await api(`bookings/${id}/cash`,{amount:+$('#am').value,method:$('#mt').value});toast('Оплата проведена');openBooking(id);refresh()}};
+ if($('#edit'))$('#edit').onclick=()=>editBooking(b);
+}
+function refresh(){if(['board','bookings','today'].includes(S.view))VIEWS[S.view]()}
+
+/* ---------- новая / изменить бронь ---------- */
+function editBooking(b){
+ const R=S.meta.resources,SV=S.meta.services.filter(s=>s.role),ST_=S.meta.staff;
+ const items=(b.items||[]).map(i=>({service_id:i.service_id,staff_id:i.staff_id}));
+ const date=b.date||(b.start||'').slice(0,10)||S.date,time=b.time||(b.start||'').slice(11)||'15:00';
+ const hours=b.start?((new Date(b.end.replace(' ','T'))-new Date(b.start.replace(' ','T')))/36e5):3;
+ drawer(`<h2>${b.id?'Изменить бронь':'Новая бронь'}</h2><div class="grid" style="margin-top:18px;gap:12px">
+ ${b.id?`<div class="dim">${esc(b.gname)} · ${esc(b.gphone)}</div>`:`<div class="grid g2" style="gap:10px"><label class="f">Телефон<input id="ph" placeholder="+7 900 000-00-00" autocomplete="off"></label><label class="f">Имя<input id="nm"></label></div><div id="gs" class="muted" style="font-size:12px;margin-top:-4px"></div>`}
+ <label class="f">Баня / кабинет<select id="rs">${R.map(r=>`<option value="${r.id}" ${r.id==(b.resource_id||R[0].id)?'selected':''}>${esc(r.name)} — ${rub(r.price)} / ${r.unit}</option>`).join('')}</select></label>
+ <div class="grid g3" style="gap:10px"><label class="f">Дата<input type="date" id="dd" value="${date}"></label><label class="f">Начало<input type="time" id="tt" value="${time}" step="1800"></label><label class="f">Часов<input type="number" id="hh" value="${hours}" min="1" max="14" step="0.5"></label></div>
+ <label class="f">Гостей<input type="number" id="gg" value="${b.guests||4}" min="1" max="20"></label>
+ <div><div class="row" style="justify-content:space-between"><span class="dim" style="font-size:12px">Услуги: парения, мойки, массаж</span><button class="btn sm" id="adds">+ Услуга</button></div><div id="svl"></div></div>
+ <label class="f">Комментарий<textarea id="cm" rows="2">${esc(b.comment||'')}</textarea></label>
+ <label class="f">Источник<select id="so">${['Телефон','Сайт','Яндекс Карты','2ГИС','Пришли без брони','Повторно'].map(s=>`<option ${s==b.source?'selected':''}>${s}</option>`).join('')}</select></label>
+ <div class="card" style="padding:14px"><div class="sum big"><b>Итого</b><b id="tot"></b></div><div class="sum" style="border:0"><span class="dim">Предоплата ${S.meta.prepay_pct}%</span><span id="pre"></span></div></div>
+ <div class="row"><button class="btn pri" id="sv">Сохранить бронь</button><button class="btn ghost" id="cn">Отмена</button></div><div id="er" class="down"></div></div>`);
+ const drawItems=()=>{$('#svl').innerHTML=items.map((it,k)=>{const s=SV.find(s=>s.id==it.service_id)||SV[0];const who=ST_.filter(x=>x.role==s.role);
+  return `<div class="svcrow"><select data-k="${k}" class="sv">${SV.map(x=>`<option value="${x.id}" ${x.id==s.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><select data-k="${k}" class="sf"><option value="">мастер</option>${who.map(x=>`<option value="${x.id}" ${x.id==it.staff_id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><span class="num">${rub(s.price)}</span><button class="btn sm ghost" data-del="${k}">×</button></div>`}).join('');
+  $$('.sv').forEach(e=>e.onchange=()=>{items[e.dataset.k].service_id=+e.value;items[e.dataset.k].staff_id=null;drawItems()});$$('.sf').forEach(e=>e.onchange=()=>items[e.dataset.k].staff_id=+e.value||null);
+  $$('[data-del]').forEach(e=>e.onclick=()=>{items.splice(e.dataset.del,1);drawItems()});calc()};
+ const calc=()=>{const r=R.find(r=>r.id==$('#rs').value),h=+$('#hh').value||r.min_hours;let base=r.kind=='chan'?r.price+Math.max(0,h-r.min_hours)*2000:r.price*Math.max(h,r.min_hours);
+  const t=base+items.reduce((s,it)=>s+(SV.find(x=>x.id==it.service_id)||{price:0}).price,0);$('#tot').textContent=rub(t);$('#pre').textContent=rub(Math.round(t*S.meta.prepay_pct/100/100)*100)};
+ $('#rs').onchange=()=>{const r=R.find(r=>r.id==$('#rs').value);if(+$('#hh').value<r.min_hours)$('#hh').value=r.min_hours;calc()};$('#hh').oninput=calc;
+ $('#adds').onclick=()=>{items.push({service_id:SV[0].id,staff_id:null});drawItems()};drawItems();
+ if($('#ph')&&b.gphone){$('#ph').value=b.gphone;$('#nm').value=b.gname;$('#ph').dataset.gid=b.guest_id}
+ if($('#ph')){let tm;$('#ph').oninput=e=>{clearTimeout(tm);tm=setTimeout(async()=>{const v=e.target.value.replace(/\D/g,'');if(v.length<4)return;const g=await api('guests?q='+encodeURIComponent(v.slice(-7)));
+  $('#gs').innerHTML=g.slice(0,3).map(x=>`<button class="chip" data-g='${JSON.stringify({id:x.id,name:x.name,phone:x.phone})}'>${esc(x.name)} · ${esc(x.phone)} · ${x.visits} виз.</button>`).join(' ');
+  $$('#gs [data-g]').forEach(c=>c.onclick=()=>{const g=JSON.parse(c.dataset.g);$('#ph').value=g.phone;$('#nm').value=g.name;$('#ph').dataset.gid=g.id;$('#gs').innerHTML='<span class="ok">Постоянный гость</span>'})},250)}}
+ $('#cn').onclick=()=>b.id?openBooking(b.id):closeDrawer();
+ $('#sv').onclick=async()=>{try{const body={id:b.id,guest_id:b.guest_id||($('#ph')&&$('#ph').dataset.gid),name:$('#nm')&&$('#nm').value,phone:$('#ph')&&$('#ph').value,resource_id:+$('#rs').value,start:$('#dd').value+' '+$('#tt').value,hours:+$('#hh').value,guests:+$('#gg').value,comment:$('#cm').value,source:$('#so').value,
+  items:items.map((it,k)=>({...it,start:$('#dd').value+' '+$('#tt').value}))};if(!b.id&&!body.phone)throw 'Укажите телефон гостя';
+  const r=await api('bookings',body);toast('Бронь сохранена');openBooking(r.id);refresh()}catch(e){$('#er').textContent=e}};
+}
+
+/* ---------- ГОСТИ ---------- */
+VIEWS.guests=async()=>{
+ const qs=S.qs||new URLSearchParams(location.hash.split('?')[1]||'');let seg=qs.get('seg')||'',qq='';
+ const load=async()=>{const rows=await api('guests?'+new URLSearchParams({seg,q:qq}));
+  $('#gl').innerHTML=rows.length?`<table class="tbl"><thead><tr><th>Гость</th><th>Телефон</th><th>Откуда</th><th class="num">Визитов</th><th class="num">Потратил</th><th class="num">Бонусы</th><th>Последний визит</th></tr></thead><tbody>${rows.map(g=>`<tr class="click" data-g="${g.id}"><td>${esc(g.name)}${g.spent>=50000?' <span class="pill" style="padding:1px 7px;font-size:10px">VIP</span>':''}</td><td class="dim">${esc(g.phone)}</td><td class="dim">${esc(g.source)}</td><td class="num">${g.visits}</td><td class="num">${rub(g.spent)}</td><td class="num">${rub(g.bonus)}</td><td class="dim">${g.last?dlabel(g.last.slice(0,10)):'—'}</td></tr>`).join('')}</tbody></table><div class="muted" style="margin-top:10px;font-size:12px">${rows.length} гостей${rows.length==300?' (показаны первые 300)':''}</div>`:'<div class="empty">Нет гостей в этом сегменте</div>';
+  $$('[data-g]').forEach(e=>e.onclick=()=>openGuest(e.dataset.g))};
+ $('#main').innerHTML=head('Гости',`<button class="btn" id="exp">Выгрузить для рассылки</button>`)+`<div class="card"><div class="row" style="margin-bottom:14px"><input id="q" placeholder="Поиск по имени или телефону" style="max-width:320px"></div>
+ <div class="chips">${[['','Все'],['vip','VIP: от 50 000 ₽'],['lost','Давно не были'],['new','Новые'],['bday','ДР на неделе']].map(c=>`<button class="chip ${seg==c[0]?'on':''}" data-s="${c[0]}">${c[1]}</button>`).join('')}</div><div id="gl" style="margin-top:14px;overflow:auto"></div></div>`;
+ let tm;$('#q').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{qq=e.target.value;load()},250)};
+ $$('.chip[data-s]').forEach(c=>c.onclick=()=>{seg=c.dataset.s;$$('.chip[data-s]').forEach(x=>x.classList.toggle('on',x==c));load()});
+ $('#exp').onclick=async()=>{const rows=await api('guests?'+new URLSearchParams({seg,q:qq}));const csv='Имя;Телефон;Визитов;Потратил;Последний визит\n'+rows.map(g=>[g.name,g.phone,g.visits,g.spent,(g.last||'').slice(0,10)].join(';')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='gosti.csv';a.click()};load();
+};
+async function openGuest(id){const g=await api('guests/'+id);const done=g.history.filter(h=>h.status=='done');
+ drawer(`<div class="muted" style="font-size:12px">гость с ${g.created.slice(0,10)} · ${esc(g.source)}</div><h2 style="margin-top:6px">${esc(g.name)}</h2>
+ <dl class="kv"><dt>Телефон</dt><dd><a href="tel:${esc(g.phone)}">${esc(g.phone)}</a></dd><dt>День рождения</dt><dd>${g.birthday?g.birthday.slice(8)+'.'+g.birthday.slice(5,7):'—'}</dd><dt>Бонусы</dt><dd>${rub(g.bonus)} <span class="muted">· 5% с каждого визита</span></dd>
+ <dt>Визитов</dt><dd>${done.length} · потратил ${rub(done.reduce((s,h)=>s+h.total,0))}</dd><dt>Любимое</dt><dd>${(()=>{const c={};g.history.forEach(h=>c[h.rname]=(c[h.rname]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>esc(x[0])).join(', ')||'—'})()}</dd></dl>
+ ${S.user.role!='banshchik'?`<div class="row"><button class="btn pri" id="nb">+ Бронь для гостя</button><a class="btn" href="https://wa.me/${g.phone.replace(/\D/g,'')}" target="_blank">WhatsApp</a></div>`:''}
+ <h3 style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);font-weight:500;margin:22px 0 8px">История</h3>
+ <div class="list">${g.history.map(h=>`<div class="it" data-b="${h.id}"><div class="m"><b>${esc(h.rname)}</b> · ${dlabel(h.start.slice(0,10))} ${h.start.slice(0,4)}<div>${esc(h.svc||'без услуг')} · ${rub(h.total)}</div></div>${st(h.status)}</div>`).join('')||'<div class="muted">Визитов пока нет</div>'}</div>`);
+ $$('#drawer [data-b]').forEach(e=>e.onclick=()=>openBooking(e.dataset.b));if($('#nb'))$('#nb').onclick=()=>editBooking({guest_id:g.id,gname:g.name,gphone:g.phone,id:undefined})}
+
+/* ---------- ПЕРСОНАЛ ---------- */
+VIEWS.staff=async()=>{
+ const now=S.meta.now.slice(0,10),frm=addDays(now,-29);const d=await api(`staff?from=${frm}&to=${now}`);const own=S.user.role=='owner';
+ const R={banshchik:'Банщик',masseur:'Массажист',admin:'Администратор'};
+ $('#main').innerHTML=head('Персонал')+`<div class="card"><h3>Итоги за 30 дней<span class="r">смены, процедуры, зарплата</span></h3><div style="overflow:auto"><table class="tbl"><thead><tr><th>Сотрудник</th><th>Роль</th><th class="num">Смен</th><th class="num">Процедур</th><th class="num">Продажи услуг</th>${own?'<th class="num">Ставка / %</th><th class="num">К выплате</th>':''}</tr></thead>
+ <tbody>${d.report.map(s=>`<tr><td>${esc(s.name)}</td><td class="dim">${R[s.role]}</td><td class="num">${s.shifts}</td><td class="num">${s.procedures||'—'}</td><td class="num">${s.sales?rub(s.sales):'—'}</td>${own?`<td class="num dim">${rub(s.salary_shift)} + ${s.pct}%</td><td class="num"><b>${rub(s.pay)}</b></td>`:''}</tr>`).join('')}</tbody></table></div>
+ ${own?`<div class="muted" style="font-size:12px;margin-top:10px">Фонд оплаты: ${rub(d.report.reduce((s,x)=>s+x.pay,0))}. Расчёт: ставка за смену + процент с проведённых процедур. Схема настраивается под каждого.</div>`:''}</div>
+ <div class="grid g21" style="margin-top:16px"><div class="card"><h3>График смен<span class="r">7 дней</span></h3><div style="overflow:auto"><table class="tbl"><thead><tr><th>Сотрудник</th>${d.week.map(w=>`<th style="text-align:center">${dlabel(w).split(',')[0]}<br>${w.slice(8)}</th>`).join('')}</tr></thead>
+ <tbody>${d.report.map(s=>`<tr><td>${esc(s.name)}</td>${d.week.map(w=>{const x=d.shifts.find(z=>z.staff_id==s.id&&z.date==w);return `<td style="text-align:center">${x?`<span style="display:inline-block;padding:3px 7px;border-radius:6px;background:var(--s3);font-size:11px">${x.start.slice(0,2)}–${x.end.slice(0,2)}</span>`:'<span class="muted">·</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></div>
+ <div class="card"><h3>Задачи</h3><div class="row" style="flex-wrap:nowrap"><input id="tn" placeholder="Новая задача"><select id="ts" style="width:150px"><option value="">всем</option>${S.meta.staff.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select><button class="btn sm" id="ta">+</button></div>
+ <div style="margin-top:10px">${d.tasks.map(t=>`<label class="row" style="padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;flex-wrap:nowrap;${t.done?'opacity:.4':''}"><input type="checkbox" data-t="${t.id}" ${t.done?'checked':''} style="width:auto"><span>${esc(t.title)}<br><span class="muted" style="font-size:11px">${t.sname?esc(t.sname)+' · ':''}до ${t.due}</span></span></label>`).join('')}</div></div></div>`;
+ $$('[data-t]').forEach(c=>c.onchange=async()=>{await api('tasks',{id:+c.dataset.t,done:c.checked});c.closest('label').style.opacity=c.checked?.4:1});
+ $('#ta').onclick=async()=>{if(!$('#tn').value)return;await api('tasks',{title:$('#tn').value,staff_id:+$('#ts').value||null});toast('Задача добавлена');VIEWS.staff()};
+};
+
+/* ---------- АНАЛИТИКА ---------- */
+VIEWS.analytics=async()=>{
+ const now=S.meta.now.slice(0,10);S.per=S.per||30;const frm=addDays(now,-S.per+1);const a=await api(`analytics?from=${frm}&to=${now}`);
+ const cs=getComputedStyle(document.body),C=k=>cs.getPropertyValue('--'+k).trim();
+ $('#main').innerHTML=head('Аналитика',`<div class="chips">${[[7,'7 дней'],[30,'30 дней'],[90,'90 дней']].map(p=>`<button class="chip ${S.per==p[0]?'on':''}" data-p="${p[0]}">${p[1]}</button>`).join('')}</div>`)+`
+ <div class="grid g4"><div class="card kpi"><div class="l">Выручка всего</div><div class="v">${krub(a.revenue)}</div><div class="d">брони ${krub(a.rev_book)} · зал ${krub(a.rev_hall)} · ресторан ${krub(a.rev_rest)}</div></div>
+ <div class="card kpi"><div class="l">Броней</div><div class="v">${a.bookings}</div><div class="d">средний чек ${rub(a.avg_check)}</div></div>
+ <div class="card kpi"><div class="l">Возвращаются повторно</div><div class="v">${a.repeat}%</div><div class="d">${a.guests} уникальных гостей с бронью</div></div>
+ <div class="card kpi"><div class="l">Отмены и неявки</div><div class="v">${String(a.cancel_rate).replace(".",",")}%</div><div class="d">предоплата снижает неявки</div></div></div>
+ <div class="card" style="margin-top:16px"><h3>Выручка по направлениям<span class="r">по дням</span></h3><div class="chart" id="c1"></div></div>
+ <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Загрузка бань и кабинетов<span class="r">% от рабочих часов</span></h3>${a.load.map(l=>`<div class="hbar"><span><i class="dot" style="background:${l.color}"></i>${esc(l.name)}</span><div class="tr"><div class="fl" style="width:${Math.min(100,l.pct)}%;background:${l.color}"></div></div><span class="num">${l.pct}% · ${krub(l.revenue)}</span></div>`).join('')}</div>
+ <div class="card"><h3>Когда занято<span class="r">брони по дням недели и часам</span></h3><div id="hm"></div></div></div>
+ <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Откуда гости<span class="r">выручка броней</span></h3>${a.sources.map(s=>`<div class="hbar"><span>${esc(s.name)}</span><div class="tr"><div class="fl" style="width:${100*s.revenue/a.sources[0].revenue}%;background:var(--brass)"></div></div><span class="num">${krub(s.revenue)}</span></div>`).join('')}</div>
+ <div class="card"><h3>Популярные услуги</h3><table class="tbl"><thead><tr><th>Услуга</th><th class="num">Раз</th><th class="num">Выручка</th></tr></thead><tbody>${a.services.map(s=>`<tr><td>${esc(s.name)}</td><td class="num">${s.n}</td><td class="num">${rub(s.rev)}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="muted" style="font-size:12px;margin-top:14px">Данные общего зала и ресторана в демо смоделированы. В боевой версии они приходят из iiko автоматически каждую ночь.</div>`;
+ stackBars($('#c1'),a.series,['bookings','hall','rest'],['Брони бань и услуги','Общий зал','Ресторан (iiko)'],[C('c1'),C('c4'),C('c3')],{fmtX:d=>d.slice(8)+'.'+d.slice(5,7)});heat($('#hm'),a.heat);
+ $$('[data-p]').forEach(c=>c.onclick=()=>{S.per=+c.dataset.p;VIEWS.analytics()});
+};
+
+/* ---------- СЕРТИФИКАТЫ ---------- */
+VIEWS.certs=async()=>{const rows=await api('certs');const act=rows.filter(c=>c.status=='active');
+ $('#main').innerHTML=head('Сертификаты',`<button class="btn pri" id="nc">+ Продать сертификат</button>`)+`<div class="grid g3"><div class="card kpi"><div class="l">Активных</div><div class="v">${act.length}</div></div><div class="card kpi"><div class="l">Остаток на руках у гостей</div><div class="v">${rub(act.reduce((s,c)=>s+c.balance,0))}</div></div><div class="card kpi"><div class="l">Продано всего</div><div class="v">${rub(rows.reduce((s,c)=>s+c.nominal,0))}</div></div></div>
+ <div class="card" style="margin-top:16px;overflow:auto"><table class="tbl"><thead><tr><th>Номер</th><th>Покупатель</th><th class="num">Номинал</th><th class="num">Остаток</th><th>Продан</th><th>Действует до</th><th>Статус</th></tr></thead><tbody>${rows.map(c=>`<tr><td>${c.code}</td><td>${esc(c.buyer)}</td><td class="num">${rub(c.nominal)}</td><td class="num">${rub(c.balance)}</td><td class="dim">${c.created}</td><td class="dim">${c.expires}</td><td>${c.status=='active'?'<span class="ok">активен</span>':'<span class="muted">использован</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+ $('#nc').onclick=()=>{drawer(`<h2>Продать сертификат</h2><div class="grid" style="gap:12px;margin-top:18px"><div class="chips" id="nm">${[5000,10000,35000].map((n,i)=>`<button class="chip ${i==1?'on':''}" data-n="${n}">${rub(n)}</button>`).join('')}</div><label class="f">Покупатель<input id="by"></label><button class="btn pri" id="ok">Оформить</button><p class="muted" style="font-size:12px">В боевой версии сертификат можно купить на сайте с оплатой через ЮKassa — гость сразу получит PDF.</p></div>`);
+  let n=10000;$$('#nm .chip').forEach(c=>c.onclick=()=>{n=+c.dataset.n;$$('#nm .chip').forEach(x=>x.classList.toggle('on',x==c))});$('#ok').onclick=async()=>{const r=await api('certs',{nominal:n,buyer:$('#by').value});toast('Сертификат '+r.code);closeDrawer();VIEWS.certs()}}};
+
+/* ---------- ИНТЕГРАЦИИ ---------- */
+VIEWS.settings=async()=>{const log=await api('log');const host=location.host.includes('xn--')?location.origin:'https://носовихинские-бани.рф';
+ const Int=(lg,t,s,p)=>`<div class="int"><div class="lg">${lg}</div><div style="flex:1"><b>${t}</b> <span class="${s[0]}" style="font-size:12px;margin-left:6px">● ${s[1]}</span><p>${p}</p></div></div>`;
+ $('#main').innerHTML=head('Интеграции и настройки')+`<div class="grid g2"><div class="card"><h3>Подключения</h3>
+ ${Int('С','Сайт',['ok','работает'],'Цены, бани и услуги берутся из админки сайта — меняете в одном месте. Заявки с сайта сразу появляются в ленте и в задачах администратора.')}
+ ${Int('Ю','ЮKassa — онлайн-оплата',S.yk?['ok','боевой режим']:['wait','демо-режим'],`Предоплата ${S.meta.prepay_pct}% при бронировании на сайте и по ссылке из CRM: карты, СБП, SberPay, T-Pay. Статус оплаты приходит автоматически. ${S.receipt?'Чеки 54-ФЗ отправляются через ЮKassa.':'Чеки 54-ФЗ — через «Чеки от ЮKassa» или вашу онлайн-кассу.'}<br><span class="muted">Адрес уведомлений: ${host}/api/pay/yookassa</span>`)}
+ ${Int('i','iiko — касса и ресторан',['wait','этап 2'],'Выручка ресторана, чеки и проданные билеты общего зала подтягиваются из iiko через iikoCloud API каждую ночь. Брони с предоплатой видны кассиру.')}
+ ${Int('Я','Яндекс Бизнес и 2ГИС',['wait','этап 2'],'Кнопка «Записаться» в карточках ведёт на онлайн-бронь. Источник «Яндекс Карты» считается в аналитике отдельно.')}
+ ${Int('M','Уведомления MAX и почта',['ok','работает'],'Новые заявки и оплаты приходят администратору в MAX и на nosbani@bk.ru. Гостю — напоминание за день до визита.')}</div>
+ <div class="card"><h3>Правила</h3><div class="sum"><span>Предоплата за бани, кабинеты и чан</span><b>${S.meta.prepay_pct}%</b></div><div class="sum"><span>Минимальная бронь бани</span><b>${S.meta.resources[0].min_hours} часа</b></div><div class="sum"><span>Бонусы гостям</span><b>5% от визита</b></div><div class="sum"><span>Часы работы</span><b>будни 10–23, выходные 9–23</b></div>
+ <h3 style="margin-top:22px">Журнал действий</h3><div style="max-height:360px;overflow:auto">${log.map(l=>`<div style="font-size:12px;padding:6px 0;border-bottom:1px solid var(--line)"><span class="muted">${l.at.slice(5)} · ${esc(l.who)}</span><br>${esc(l.what)}</div>`).join('')}</div>
+ ${S.demo&&S.user.role=='owner'?'<button class="btn sm" id="rst" style="margin-top:14px">Пересоздать демо-данные</button>':''}</div></div>`;
+ if($('#rst'))$('#rst').onclick=async()=>{$('#rst').disabled=true;$('#rst').textContent='Создаю…';await api('demo-reset',{});S.meta=await api('meta');toast('Демо-данные обновлены');go('today')};
+};
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+[Unit]
+Description=Носовихинские бани — CRM (брони, гости, аналитика, ЮKassa)
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/lib/nosbani/crm/crm.py serve
+Restart=always
+RestartSec=3
+User=root
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
