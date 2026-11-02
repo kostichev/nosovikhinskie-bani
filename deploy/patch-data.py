@@ -17,7 +17,7 @@ def walk(obj, path):
     return obj, path[-1]
 changed = False
 for p in todo:
-    for s in p["set"]:
+    for s in p.get("set", []):
         try:
             o, k = walk(d, s["path"])
             if o.get(k) == s["from"]: o[k] = s["to"]; changed = True
