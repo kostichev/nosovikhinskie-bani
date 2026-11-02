@@ -50,6 +50,22 @@ def contacts_fix(s):
     o, cl = c.get("opens") or "10:00", c.get("closes") or "23:00"
     if (o, cl) != ("10:00", "23:00"):
         s = s.replace("10:00–23:00", f"{o}–{cl}").replace("с 10:00 до 23:00", f"с {o} до {cl}").replace('"opens": "10:00", "closes": "23:00"', f'"opens": "{o}", "closes": "{cl}"').replace("10–23", f"{o.split(':')[0]}–{cl.split(':')[0]}")
+    return hours_fix(s)
+WE_OPEN = "9:00"  # выходные открываемся раньше
+def hours_fix(s):
+    """Будни 10–23, выходные 9–23: правит тексты, микроразметку и скрипты статуса."""
+    w = WE_OPEN
+    for a, b in [("Ежедневно 10:00–23:00", f"Будни 10:00–23:00, выходные {w}–23:00"), ("ежедневно 10:00–23:00", f"будни 10:00–23:00, выходные {w}–23:00"),
+                 ("Работаем ежедневно с 10:00 до 23:00", f"Работаем в будни с 10:00, в выходные с {w}, до 23:00"),
+                 ("Работаем с 10:00 до 23:00", f"Работаем в будни с 10:00, в выходные с {w}, до 23:00"),
+                 ("Ежедневно 10–23.", f"Будни 10–23, выходные {w.split(':')[0]}–23."),
+                 ('<b>10–23</b><span class="mono">ежедневно</span>', f'<b>10–23</b><span class="mono">в выходные с {w}</span>'),
+                 ('"dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "10:00", "closes": "23:00"}',
+                  f'"dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "10:00", "closes": "23:00"}}, {{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday", "Sunday"], "opens": "0{w}", "closes": "23:00"}}'),
+                 ('"Комплекс закрыт, откроемся в 10:00. Билет можно купить заранее."', '"Комплекс закрыт, откроемся завтра в " + ((d + 1) % 7 === 0 || (d + 1) % 7 === 6 ? "9:00" : "10:00") + ". Билет можно купить заранее."'),
+                 ('open = h >= 10 && h < 23, el = $("#openNow");', 'wk = n.getDay() === 0 || n.getDay() === 6, open = h >= (wk ? 9 : 10) && h < 23, el = $("#openNow");'),
+                 ('"Откроемся в 10:00"', '(h < 23 ? (wk ? "Откроемся в 9:00" : "Откроемся в 10:00") : "Откроемся завтра")')]:
+        s = s.replace(a, b)
     return s
 def site_data_js():
     d = {"hall": {"weekday": {"4h": [_H["wd_before16"], _H["wd_after16"]], "unlim": _H["wd_unlim"]}, "weekend": {"4h": _H["we_4h"], "unlim": _H["we_unlim"]}, "vip": _H["vip"], "child": _H["child"], "lgot": _H["lgot"], "svo": [_H["svo_wd"], _H["svo_we"]]},
