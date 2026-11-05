@@ -1160,7 +1160,7 @@ def init():
         try: CONN.execute(f"alter table {t} add column {col}")
         except sqlite3.OperationalError: pass
     CONN.commit(); sync_catalog()
-    if not q("select 1 from bookings limit 1") and CFG.get("DEMO") == "1": make_demo()
+    if CFG.get("DEMO") == "1" and (not q("select 1 from bookings limit 1") or not q("select 1 from stock_items limit 1")): make_demo()   # демо v2: склад, финансы
 
 
 def poller():
