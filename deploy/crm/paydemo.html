@@ -16,8 +16,8 @@ small{display:block;text-align:center;color:#9a958b;margin-top:14px;font-size:12
 <button class="pay" id="ok">Оплатить (тест)</button><button class="no" id="no">Отменить</button>
 <small>После подключения ключей ЮKassa эта страница не используется</small></div>
 <script>
-const p=new URLSearchParams(location.search).get('p');let code='';
-fetch('/api/crm/public/payment?p='+p).then(r=>r.json()).then(d=>{code=d.code;document.getElementById('am').textContent=Math.round(d.amount).toLocaleString('ru-RU')+' ₽';document.getElementById('ds').textContent=`Предоплата брони ${d.code}: ${d.rname}, ${d.start}`;if(d.status==='succeeded')location.href='/crm/book/?done='+code});
-const send=ok=>fetch('/api/crm/public/demo-pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p:+p,ok})}).then(()=>location.href='/crm/book/?done='+code);
+const Q=new URLSearchParams(location.search),p=Q.get('p'),nx=(Q.get('next')||'').startsWith('/crm/')?Q.get('next'):'/crm/book/';let code='';
+fetch('/api/crm/public/payment?p='+p).then(r=>r.json()).then(d=>{code=d.code;document.getElementById('am').textContent=Math.round(d.amount).toLocaleString('ru-RU')+' ₽';document.getElementById('ds').textContent=d.start?`Предоплата брони ${d.code}: ${d.rname}, ${d.start}`:`${d.rname} ${d.code}`;if(d.status==='succeeded')location.href=nx});
+const send=ok=>fetch('/api/crm/public/demo-pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p:+p,ok})}).then(()=>location.href=nx);
 document.getElementById('ok').onclick=e=>{e.target.textContent='Проводим…';setTimeout(()=>send(true),900)};document.getElementById('no').onclick=()=>send(false);
 </script></body></html>

@@ -20,7 +20,7 @@ if [ "${achanged:-0}" = 1 ] || ! systemctl is-active -q nosbani-admin; then syst
 
 # CRM: брони, гости, аналитика, онлайн-оплата ЮKassa
 mkdir -p /usr/local/lib/nosbani/crm
-for f in crm.py crm.html book.html paydemo.html; do if ! cmp -s "$DIR/crm/$f" /usr/local/lib/nosbani/crm/$f; then install -m 755 "$DIR/crm/$f" /usr/local/lib/nosbani/crm/$f; cchanged=1; fi; done
+for f in crm.py crm.html book.html paydemo.html cert.html review.html; do if ! cmp -s "$DIR/crm/$f" /usr/local/lib/nosbani/crm/$f; then install -m 755 "$DIR/crm/$f" /usr/local/lib/nosbani/crm/$f; cchanged=1; fi; done
 ln -sf /usr/local/lib/nosbani/crm/crm.py /usr/local/bin/nosbani-crm
 if [ ! -f /etc/nosbani/crm.env ]; then mkdir -p /etc/nosbani; ( umask 077; printf 'DEMO="1"\nPUBLIC_URL="http://201.51.1.60:8088"\nPREPAY_PCT="50"\n' > /etc/nosbani/crm.env ); fi
 if ! cmp -s "$DIR/nosbani-crm.service" /etc/systemd/system/nosbani-crm.service; then

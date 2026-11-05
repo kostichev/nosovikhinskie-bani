@@ -50,6 +50,10 @@ input{width:100%;background:var(--s1);border:1px solid var(--line2);border-radiu
 .go{padding:15px 24px;border-radius:12px;background:var(--oak);color:#14160a;font-weight:600}.go:disabled{opacity:.4;cursor:default}
 .note{font-size:12px;color:var(--faint);margin-top:10px}
 .err{color:var(--bad);margin-top:10px}
+.slots button{position:relative}.slots button.deal::after{content:attr(data-p);position:absolute;top:-8px;right:-4px;background:var(--oak);color:#14160a;font-size:10px;font-weight:600;padding:1px 5px;border-radius:6px}
+.wl{margin-top:14px;font-size:14px}.wl a{color:var(--brass)}.wlf{margin-top:12px;padding:16px;border:1px dashed var(--line2);border-radius:14px;display:grid;gap:10px}
+.btn2{padding:12px 18px;border-radius:12px;border:1px solid var(--line2);color:var(--bone)}.btn2:hover{border-color:var(--brass)}
+.price-old{color:var(--faint);text-decoration:line-through;font-size:18px;margin-left:8px;font-family:"Onest"}
 .done{text-align:center;padding:60px 0}.done .ic{font:500 italic 64px/1 "Cormorant Garamond";color:var(--brass)}
 .demo{display:inline-block;margin-top:14px;padding:5px 12px;border-radius:99px;border:1px solid rgba(201,164,115,.5);color:var(--brass);font-size:12px}
 @media(max-width:560px){.two{grid-template-columns:1fr}.sum{bottom:6px}.go{width:100%}}
@@ -63,23 +67,23 @@ const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const WD=['вс','пн','вт','ср','чт','пт','сб'],MN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const S={r:null,date:iso(new Date(Date.now()+864e5)),time:null,hours:3,guests:4,svc:new Set(),cat:'Парение'};let C;
-const done=new URLSearchParams(location.search).get('done');
+const QS=new URLSearchParams(location.search),done=QS.get('done'),tok=QS.get('t')||'';if(QS.get('d'))S.date=QS.get('d');
 async function main(){
  if(done)return showDone();
- C=await (await fetch('/api/crm/public/catalog')).json();S.r=C.resources[0];S.hours=S.r.min_hours;
+ C=await (await fetch('/api/crm/public/catalog')).json();S.r=C.resources.find(r=>r.id==QS.get('r'))||C.resources[0];S.hours=S.r.min_hours;
  $('#app').innerHTML=`<div class="top"><span>Носовихинские бани</span><a href="/">← на сайт</a></div><h1>Онлайн-бронь</h1><p class="lead">Выберите баню, дату и время. Предоплата ${C.prepay_pct}% — онлайн картой или по СБП, остаток на месте.</p>${C.pay_mode=='demo'?'<span class="demo">Демо: оплата тестовая, деньги не списываются</span>':''}
  <div class="step"><h2><i>01</i>Баня или кабинет</h2><div class="res" id="res"></div></div>
  <div class="step"><h2><i>02</i>Дата</h2><div class="days" id="days"></div></div>
- <div class="step"><h2><i>03</i>Время начала</h2><div class="slots" id="slots"></div>
+ <div class="step"><h2><i>03</i>Время начала</h2><div class="slots" id="slots"></div><div class="wl" id="wl"></div>
   <div class="row" style="margin-top:16px"><span style="color:var(--dim)">Продолжительность</span><div class="cnt"><button data-h="-1">−</button><span id="hv"></span><button data-h="1">+</button></div><span style="color:var(--dim)">Гостей</span><div class="cnt"><button data-g="-1">−</button><span id="gv"></span><button data-g="1">+</button></div></div></div>
  <div class="step"><h2><i>04</i>Добавить к визиту<span style="text-transform:none;letter-spacing:0;color:var(--faint)">— по желанию</span></h2><div class="tabs" id="tabs"></div><div class="svc" id="svc"></div></div>
- <div class="step"><h2><i>05</i>Контакты</h2><div class="two"><input id="nm" placeholder="Имя" autocomplete="name"><input id="ph" placeholder="+7 900 000-00-00" type="tel" autocomplete="tel"></div>
-  <p class="note">Нажимая кнопку, вы соглашаетесь с <a href="/pravila/" style="color:var(--brass)">правилами посещения</a> и <a href="/privacy/" style="color:var(--brass)">обработкой персональных данных</a>.</p></div>
+ <div class="step"><h2><i>05</i>Контакты</h2><div class="two"><input id="nm" placeholder="Имя" autocomplete="name"><input id="ph" placeholder="+7 900 000-00-00" type="tel" autocomplete="tel"></div><input id="pr" placeholder="Промокод, если есть" style="margin-top:10px;text-transform:uppercase;max-width:300px"><div id="prm" class="note"></div>
+  <p class="note" id="cnp"></p><p class="note">Нажимая кнопку, вы соглашаетесь с <a href="/pravila/" style="color:var(--brass)">правилами посещения</a> и <a href="/privacy/" style="color:var(--brass)">обработкой персональных данных</a>.</p></div>
  <div class="sum"><div class="t"><div id="sl">Выберите время</div><b id="tot">—</b><div id="pre"></div></div><button class="go" id="go" disabled>Забронировать и оплатить</button></div><div class="err" id="er"></div>`;
  drawRes();drawDays();drawSvc();loadSlots();
  $$('[data-h]').forEach(b=>b.onclick=()=>{S.hours=Math.max(S.r.min_hours,Math.min(10,S.hours+ +b.dataset.h));S.time=null;loadSlots()});
  $$('[data-g]').forEach(b=>b.onclick=()=>{S.guests=Math.max(1,Math.min(S.r.cap,S.guests+ +b.dataset.g));calc()});
- $('#go').onclick=book;
+ $('#go').onclick=book;let pt;$('#pr').oninput=()=>{clearTimeout(pt);pt=setTimeout(calc,350)};
 }
 function drawRes(){$('#res').innerHTML=C.resources.map(r=>`<button data-r="${r.id}" class="${r.id==S.r.id?'on':''}"><b>${esc(r.name)}</b><span>${rub(r.price)} / ${r.unit} · до ${r.cap} гостей${r.kind!='chan'?` · от ${r.min_hours} ч`:''}</span></button>`).join('');
  $$('#res button').forEach(b=>b.onclick=()=>{S.r=C.resources.find(r=>r.id==b.dataset.r);S.hours=Math.max(S.r.min_hours,S.r.kind=='chan'?S.r.min_hours:S.hours);S.guests=Math.min(S.guests,S.r.cap);S.time=null;drawRes();loadSlots()})}
@@ -87,24 +91,34 @@ function drawDays(){const t=new Date();$('#days').innerHTML=Array.from({length:2
  $$('#days button').forEach(b=>b.onclick=()=>{S.date=b.dataset.d;S.time=null;drawDays();loadSlots()})}
 async function loadSlots(){const d=await (await fetch(`/api/crm/public/slots?resource=${S.r.id}&date=${S.date}`)).json();
  const busy=d.busy.map(([a,b])=>[toM(a),toM(b)]),now=new Date(),isToday=S.date==iso(now),nm=now.getHours()*60+now.getMinutes()+60;let html='';
- for(let m=d.open*60;m+S.hours*60<=d.close*60;m+=30){const e=m+S.hours*60;const bad=busy.some(([a,b])=>m<b&&e>a)||(isToday&&m<nm);const t=`${pad(Math.floor(m/60))}:${pad(m%60)}`;html+=`<button data-t="${t}" ${bad?'disabled':''} class="${S.time==t?'on':''}">${t}</button>`}
+ let free=0;for(let m=d.open*60;m+S.hours*60<=d.close*60;m+=30){const e=m+S.hours*60;const bad=busy.some(([a,b])=>m<b&&e>a)||(isToday&&m<nm);const t=`${pad(Math.floor(m/60))}:${pad(m%60)}`;
+  const deal=(d.deals||[]).find(x=>m>=x.from*60&&m<x.to*60);if(!bad)free++;html+=`<button data-t="${t}" ${bad?'disabled':''} class="${S.time==t?'on':''} ${deal&&!bad?'deal':''}" ${deal?`data-p="${deal.pct}%" title="${esc(deal.name)}"`:''}>${t}</button>`}
+ if(!free&&!QS.get('d')&&(S.auto=(S.auto||0)+1)<10){const n=new Date(S.date+'T12:00');n.setDate(n.getDate()+1);S.date=iso(n);drawDays();return loadSlots()}
  $('#slots').innerHTML=html||'<span style="color:var(--faint)">На эту дату свободного времени нет — выберите другой день</span>';
+ const dl=(d.deals||[]).filter(x=>x.pct<0);$('#wl').innerHTML=(dl.length?`<span style="color:var(--oak)">${dl.map(x=>`${esc(x.name)}: ${x.from}:00–${x.to}:00 скидка ${-x.pct}%`).join(' · ')}</span><br>`:'')+`${free<4?'Мало свободного времени. ':''}<a href="#" id="wla">Нет удобного времени? Встаньте в лист ожидания</a> — напишем, если освободится.`;
+ $('#wla').onclick=e=>{e.preventDefault();$('#wl').insertAdjacentHTML('beforeend',`<div class="wlf"><div class="two"><input id="wf" type="time" value="15:00" step="1800"><input id="wt" type="time" value="21:00" step="1800"></div><div class="two"><input id="wn" placeholder="Имя"><input id="wp" placeholder="+7 900 000-00-00" type="tel"></div><button class="btn2" id="wgo">Сообщить, если освободится</button></div>`);$('#wla').remove();
+  $('#wgo').onclick=async()=>{const r=await fetch('/api/crm/public/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({resource_id:S.r.id,date:S.date,from:$('#wf').value,to:$('#wt').value,guests:S.guests,name:$('#wn').value,phone:$('#wp').value})});const j=await r.json();
+   $('.wlf').innerHTML=r.ok?'<b>Готово!</b> Как только это время освободится, пришлём SMS со ссылкой на бронь.':`<span style="color:var(--bad)">${esc(j.error)}</span>`}};
  $$('#slots button').forEach(b=>b.onclick=()=>{S.time=b.dataset.t;$$('#slots button').forEach(x=>x.classList.toggle('on',x==b));calc()});calc()}
 const toM=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
 function drawSvc(){const order=['Парение','Мойки и пилинг','Массаж'];const cats=[...new Set(C.services.map(s=>s.cat))].sort((a,b)=>(order.indexOf(a)+9)%9-(order.indexOf(b)+9)%9);$('#tabs').innerHTML=cats.map(c=>`<button class="${c==S.cat?'on':''}" data-c="${c}">${c}</button>`).join('');
  $('#svc').innerHTML=C.services.filter(s=>s.cat==S.cat).map(s=>`<button data-s="${s.id}" class="${S.svc.has(s.id)?'on':''}"><span>${S.svc.has(s.id)?'✓ ':''}${esc(s.name)}</span><small>${rub(s.price)}</small></button>`).join('');
  $$('#tabs button').forEach(b=>b.onclick=()=>{S.cat=b.dataset.c;drawSvc()});$$('#svc button').forEach(b=>b.onclick=()=>{const id=+b.dataset.s;S.svc.has(id)?S.svc.delete(id):S.svc.add(id);drawSvc();calc()})}
-function calc(){$('#hv').textContent=S.r.kind=='chan'?S.hours+' часа':S.hours+' ч';$('#gv').textContent=S.guests;
- const base=S.r.kind=='chan'?S.r.price+Math.max(0,S.hours-S.r.min_hours)*2000:S.r.price*S.hours;const svc=[...S.svc].reduce((s,id)=>s+C.services.find(x=>x.id==id).price,0),t=base+svc,pre=Math.round(t*C.prepay_pct/100/100)*100;
+let qn=0;async function calc(){$('#hv').textContent=S.r.kind=='chan'?S.hours+' часа':S.hours+' ч';$('#gv').textContent=S.guests;const my=++qn;
+ const qq=await (await fetch('/api/crm/public/quote?'+new URLSearchParams({resource:S.r.id,start:S.date+' '+(S.time||'18:00'),hours:S.hours,items:[...S.svc].join(','),promo:$('#pr').value.trim()}))).json();if(my!=qn)return;
+ const t=qq.total,pre=qq.prepay,old=qq.full+qq.extras;const pv=$('#pr').value.trim();$('#prm').innerHTML=pv?(qq.promo?`<span style="color:var(--oak)">Промокод ${esc(qq.promo)}: −${rub(qq.promo_off)}</span>`:'<span style="color:var(--bad)">Промокод не найден</span>'):'';
  const d=new Date(S.date+'T12:00');$('#sl').textContent=`${S.r.name} · ${d.getDate()} ${MN[d.getMonth()]}${S.time?' · '+S.time+'–'+(()=>{const e=toM(S.time)+S.hours*60;return pad(Math.floor(e/60))+':'+pad(e%60)})():''}${S.svc.size?' · услуг: '+S.svc.size:''}`;
- $('#tot').textContent=rub(t);$('#pre').textContent=`предоплата сейчас ${rub(pre)}, остальное — на месте`;$('#go').disabled=!S.time;$('#go').textContent=S.time?`Забронировать и оплатить ${rub(pre)}`:'Выберите время'}
+ $('#tot').innerHTML=rub(t)+(old>t?`<span class="price-old">${rub(old)}</span>`:'');$('#pre').textContent=`предоплата сейчас ${rub(pre)}, остальное — на месте`;$('#go').disabled=!S.time;$('#go').textContent=S.time?`Забронировать и оплатить ${rub(pre)}`:'Выберите время'}
 async function book(){$('#er').textContent='';const ph=$('#ph').value.replace(/\D/g,'');if(ph.length<10){$('#er').textContent='Укажите телефон — пришлём подтверждение';$('#ph').focus();return}
  $('#go').disabled=true;$('#go').textContent='Создаём бронь…';
- const r=await fetch('/api/crm/public/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({resource_id:S.r.id,start:S.date+' '+S.time,hours:S.hours,guests:S.guests,name:$('#nm').value,phone:$('#ph').value,items:[...S.svc].map(id=>({service_id:id}))})});
+ const r=await fetch('/api/crm/public/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({resource_id:S.r.id,start:S.date+' '+S.time,hours:S.hours,guests:S.guests,name:$('#nm').value,phone:$('#ph').value,items:[...S.svc].map(id=>({service_id:id})),promo:$('#pr').value.trim()})});
  const j=await r.json();if(!r.ok){$('#er').textContent=j.error||'Не получилось, позвоните нам: +7 (495) 888-10-88';loadSlots();return}location.href=j.pay.url}
-async function showDone(){const b=await (await fetch('/api/crm/public/booking?code='+encodeURIComponent(done))).json();const ok=b.paid>=b.prepay&&b.paid>0;const d=b.start?new Date(b.start.slice(0,10)+'T12:00'):null;
+async function showDone(){const b=await (await fetch('/api/crm/public/booking?code='+encodeURIComponent(done)+'&t='+encodeURIComponent(tok))).json();if(b.status=='cancelled'){$('#app').innerHTML=`<div class="top"><span>Носовихинские бани</span><a href="/">← на сайт</a></div><div class="done"><div class="ic">Бронь отменена</div><p class="lead" style="margin:16px auto">Бронь ${esc(done)} отменена. Будем рады видеть вас в другой раз!</p><p><a class="btn2" href="/crm/book/" style="text-decoration:none">Забронировать снова</a></p></div>`;return}const ok=b.paid>=b.prepay&&b.paid>0;const d=b.start?new Date(b.start.slice(0,10)+'T12:00'):null;
  $('#app').innerHTML=`<div class="top"><span>Носовихинские бани</span><a href="/">← на сайт</a></div><div class="done"><div class="ic">${ok?'Спасибо!':'Почти готово'}</div>
  <p class="lead" style="margin:16px auto">${ok?`Бронь <b>${esc(b.code)}</b> подтверждена: ${esc(b.rname)}, ${d.getDate()} ${MN[d.getMonth()]}, ${b.start.slice(11)}–${b.end.slice(11)}.<br>Оплачено ${rub(b.paid)}, на месте — ${rub(b.total-b.paid)}. Ждём вас!`:`Бронь ${esc(done)} создана, но оплата ещё не пришла. Если вы оплатили — обновите страницу через минуту.`}</p>
- <p class="note">Адрес: Балашиха, мкр Кучино, Центральная ул., 98, подъезд 1 · +7 (495) 888-10-88</p></div>`}
+ <p class="note">Адрес: Балашиха, мкр Кучино, Центральная ул., 98, подъезд 1 · +7 (495) 888-10-88</p>
+ ${b.manage?`<div style="margin-top:34px"><button class="btn2" id="cx">Отменить бронь</button><p class="note">${b.refundable?`Бесплатная отмена — не позже чем за ${b.cancel_hours} ч до визита, предоплата вернётся на карту.`:`До визита меньше ${b.cancel_hours} ч — по правилам предоплата не возвращается.`}</p></div>`:''}</div>`;
+ if($('#cx'))$('#cx').onclick=async()=>{if(!$('#cx').dataset.sure){$('#cx').dataset.sure=1;$('#cx').textContent='Точно отменить? Нажмите ещё раз';return}
+  const r=await fetch('/api/crm/public/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:done,t:tok})});const j=await r.json();if(r.ok)showDone();else $('#cx').textContent=j.error}}
 main();
 </script></body></html>

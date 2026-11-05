@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Как вам пар? · Носовихинские бани</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0a0907;--s1:#12100c;--line2:rgba(236,230,217,.18);--bone:#ece6d9;--dim:rgba(236,230,217,.68);--faint:rgba(236,230,217,.42);--brass:#c9a473;--oak:#a4b64a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(90% 60% at 50% 0%,#1f1910,var(--night) 70%);color:var(--bone);font:15px/1.5 "Onest",system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+.box{width:min(460px,100%);text-align:center}
+.k{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}
+h1{font:500 italic 46px/1.05 "Cormorant Garamond",serif;margin:16px 0 8px}
+p{color:var(--dim)}
+.stars{display:flex;justify-content:center;gap:8px;margin:28px 0 8px}
+.stars button{font-size:44px;line-height:1;color:rgba(236,230,217,.2);transition:transform .1s,color .1s}
+.stars button.on{color:var(--brass)}.stars button:hover{transform:scale(1.12)}
+textarea{width:100%;background:var(--s1);border:1px solid var(--line2);border-radius:12px;padding:13px 14px;outline:none;margin-top:16px;display:none}
+.go{margin-top:14px;padding:14px 22px;border-radius:12px;background:var(--oak);color:#14160a;font-weight:600;width:100%;display:none}
+.ya{display:inline-block;margin-top:22px;padding:15px 24px;border-radius:12px;background:var(--brass);color:#16120c;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body><div class="box" id="app"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const Q=new URLSearchParams(location.search),c=Q.get('c')||'',t=Q.get('t')||'';let R=0;
+(async()=>{const r=await fetch(`/api/crm/public/review?c=${encodeURIComponent(c)}&t=${encodeURIComponent(t)}`);const d=await r.json();
+ if(!r.ok){$('#app').innerHTML=`<div class="k">Носовихинские бани</div><h1>Ссылка устарела</h1><p>Спасибо, что были у нас!</p>`;return}
+ if(d.done){$('#app').innerHTML=`<div class="k">Носовихинские бани</div><h1>Спасибо!</h1><p>Вы уже оценили этот визит.</p>`;return}
+ $('#app').innerHTML=`<div class="k">Носовихинские бани</div><h1>${esc(d.name)}, как вам пар?</h1><p>${esc(d.rname)} · ${d.date.split('-').reverse().join('.')}</p>
+ <div class="stars">${[1,2,3,4,5].map(i=>`<button data-r="${i}" aria-label="${i} из 5">★</button>`).join('')}</div>
+ <textarea id="tx" rows="3" placeholder="Что понравилось или что нам улучшить?"></textarea><button class="go" id="go">Отправить</button>`;
+ $$('.stars button').forEach(b=>b.onclick=()=>{R=+b.dataset.r;$$('.stars button').forEach(x=>x.classList.toggle('on',+x.dataset.r<=R));$('#tx').style.display='block';$('#go').style.display='block';
+  $('#tx').placeholder=R>=4?'Что понравилось больше всего? (необязательно)':'Расскажите, что пошло не так — управляющий свяжется с вами'});
+ $('#go').onclick=async()=>{$('#go').disabled=true;const r=await fetch('/api/crm/public/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({c,t,rating:R,text:$('#tx').value})});const j=await r.json();
+  $('#app').innerHTML=`<div class="k">Носовихинские бани</div><h1>Спасибо!</h1>`+(j.yandex?`<p>Нам очень приятно. Поделитесь впечатлением на Яндекс Картах — это помогает другим найти хорошую баню.</p><a class="ya" href="${j.yandex}" target="_blank" rel="noopener">Оставить отзыв на Яндекс Картах</a>`:`<p>Нам жаль, что что-то пошло не так. Управляющий уже получил ваше сообщение и свяжется с вами.</p>`)}})();
+</script></body></html>

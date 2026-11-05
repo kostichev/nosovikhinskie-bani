@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Подарочный сертификат · Носовихинские бани</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0a0907;--s1:#12100c;--s3:#231f18;--line2:rgba(236,230,217,.18);--bone:#ece6d9;--dim:rgba(236,230,217,.68);--faint:rgba(236,230,217,.42);--brass:#c9a473;--oak:#a4b64a;--bad:#e06a5a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(90% 50% at 50% 0%,#1f1910,var(--night) 70%);color:var(--bone);font:15px/1.5 "Onest",system-ui,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+.wrap{max-width:860px;margin:0 auto;padding:28px 20px 80px}
+.top{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}.top a{color:var(--dim);text-decoration:none;letter-spacing:.05em;text-transform:none;font-size:13px}
+h1{font:500 italic clamp(40px,7vw,64px)/1 "Cormorant Garamond",serif;margin:34px 0 10px}
+.lead{color:var(--dim);max-width:560px}
+.noms{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:28px}
+.noms button{padding:22px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--s1);text-align:center}
+.noms button b{display:block;font:500 34px/1 "Cormorant Garamond",serif}.noms button span{font-size:12px;color:var(--dim)}
+.noms button.on{border-color:var(--brass);background:var(--s3)}
+.f{display:grid;gap:10px;margin-top:22px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,textarea{width:100%;background:var(--s1);border:1px solid var(--line2);border-radius:12px;padding:13px 14px;outline:none}input:focus,textarea:focus{border-color:var(--brass)}
+.go{margin-top:20px;padding:15px 24px;border-radius:12px;background:var(--oak);color:#14160a;font-weight:600;width:100%}
+.note{font-size:12px;color:var(--faint);margin-top:10px}.err{color:var(--bad);margin-top:10px}
+.demo{display:inline-block;margin-top:14px;padding:5px 12px;border-radius:99px;border:1px solid rgba(201,164,115,.5);color:var(--brass);font-size:12px}
+/* сам сертификат */
+.cert{margin:34px auto 0;width:100%;max-width:760px;aspect-ratio:1.414;background:linear-gradient(135deg,#17130d,#0b0907);border:1px solid var(--brass);border-radius:6px;position:relative;padding:6%;display:flex;flex-direction:column;overflow:hidden}
+.cert::before{content:"";position:absolute;inset:14px;border:1px solid rgba(201,164,115,.35);border-radius:3px;pointer-events:none}
+.cert .k{font-size:clamp(9px,1.6vw,12px);letter-spacing:.32em;text-transform:uppercase;color:var(--brass)}
+.cert .h{font:500 italic clamp(30px,6.5vw,58px)/1 "Cormorant Garamond",serif;margin-top:4%}
+.cert .to{font:400 italic clamp(16px,3vw,24px)/1.3 "Cormorant Garamond",serif;color:var(--dim);margin-top:3%}
+.cert .n{font:500 clamp(44px,10vw,96px)/1 "Cormorant Garamond",serif;color:var(--brass);margin-top:auto}
+.cert .meta{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:clamp(9px,1.5vw,12px);color:var(--dim);margin-top:3%;gap:12px}
+.cert .leaf{position:absolute;right:-6%;top:-10%;width:48%;opacity:.07;font:500 italic 380px/1 "Cormorant Garamond";color:var(--brass);pointer-events:none}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}.acts button,.acts a{padding:12px 18px;border-radius:12px;border:1px solid var(--line2);color:var(--bone);text-decoration:none}
+@media print{body{background:#fff}.wrap{padding:0}.top,.acts,.lead,h1{display:none}.cert{margin:0;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A5 landscape;margin:0}}
+@media(max-width:560px){.noms{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body><div class="wrap" id="app"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rub=n=>Math.round(n).toLocaleString('ru-RU').replace(/,/g,' ')+' ₽';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const Q=new URLSearchParams(location.search);let N=10000;
+const TOP=`<div class="top"><span>Носовихинские бани</span><a href="/">← на сайт</a></div>`;
+async function buy(){const c=await (await fetch('/api/crm/public/cert')).json();
+ $('#app').innerHTML=TOP+`<h1>Подарочный сертификат</h1><p class="lead">Подарите пар: сертификатом можно оплатить общий зал, отдельную баню, парение, массаж или чан. Действует 12 месяцев. Сразу после оплаты — готовый сертификат, который можно распечатать или переслать.</p>${c.pay_mode=='demo'?'<span class="demo">Демо: оплата тестовая</span>':''}
+ <div class="noms">${c.nominals.map(n=>`<button data-n="${n}" class="${n==N?'on':''}"><b>${rub(n)}</b><span>${n==5000?'парение или общий зал':n==10000?'баня с парением для двоих':'день в отдельной бане для компании'}</span></button>`).join('')}</div>
+ <div class="f"><div class="two"><input id="to" placeholder="Кому — например, «Сергею»"><input id="by" placeholder="От кого"></div><textarea id="ms" rows="2" placeholder="Пожелание на сертификате (необязательно)" maxlength="200"></textarea><input id="ph" type="tel" placeholder="Ваш телефон +7 900 000-00-00"></div>
+ <button class="go" id="go">Оплатить ${rub(N)}</button><div class="err" id="er"></div><p class="note">Оплата через ЮKassa: карта, СБП, SberPay. Чек придёт на телефон.</p>`;
+ $$('.noms button').forEach(b=>b.onclick=()=>{N=+b.dataset.n;$$('.noms button').forEach(x=>x.classList.toggle('on',x==b));$('#go').textContent='Оплатить '+rub(N)});
+ $('#go').onclick=async()=>{$('#er').textContent='';const r=await fetch('/api/crm/public/cert',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nominal:N,to_name:$('#to').value,buyer:$('#by').value,message:$('#ms').value,phone:$('#ph').value})});
+  const j=await r.json();if(!r.ok){$('#er').textContent=j.error;return}location.href=j.pay.url}}
+async function view(){const r=await fetch(`/api/crm/public/cert?c=${encodeURIComponent(Q.get('c'))}&k=${encodeURIComponent(Q.get('k')||'')}`);const c=await r.json();
+ if(!r.ok){$('#app').innerHTML=TOP+`<h1>Сертификат не найден</h1><p class="lead">Проверьте ссылку или позвоните: +7 (495) 888-10-88</p>`;return}
+ if(c.status=='pending'){$('#app').innerHTML=TOP+`<h1>Ждём оплату</h1><p class="lead">Сертификат ${esc(c.code)} появится здесь сразу после оплаты. Если вы уже оплатили — обновите страницу через минуту.</p>`;return}
+ const exp=c.expires.split('-').reverse().join('.');
+ $('#app').innerHTML=TOP+`<h1>Ваш сертификат готов</h1><p class="lead">Распечатайте его или отправьте ссылку получателю. На кассе назовите номер — сертификат спишется на любую сумму в пределах остатка.</p>
+ <div class="cert"><div class="k">Носовихинские бани · подарочный сертификат</div><div class="h">Пар, травы<br>и тишина</div>
+ ${c.to_name?`<div class="to">${esc(c.to_name)}${c.message?' — '+esc(c.message):''}${c.buyer?'<br>от '+esc(c.buyer):''}</div>`:c.message?`<div class="to">${esc(c.message)}</div>`:''}
+ <div class="n">${rub(c.nominal)}</div><div class="meta"><span>№ ${esc(c.code)}</span><span>действует до ${exp}</span><span>Балашиха, Центральная ул., 98 · +7 (495) 888-10-88</span></div></div>
+ <div class="acts"><button onclick="print()">Распечатать или сохранить PDF</button><button id="sh">Отправить ссылку</button><a href="/crm/book/">Забронировать баню</a></div>`;
+ $('#sh').onclick=async()=>{if(navigator.share)navigator.share({title:'Подарочный сертификат в Носовихинские бани',url:location.href});else{navigator.clipboard.writeText(location.href);$('#sh').textContent='Ссылка скопирована'}}}
+Q.get('c')?view():buy();
+</script></body></html>

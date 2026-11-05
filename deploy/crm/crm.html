@@ -169,9 +169,11 @@ async function api(p,body){const r=await fetch('/api/crm/'+p,body?{method:'POST'
 const I={today:'<path d="M3 12h4l3 8 4-16 3 8h4"/>',board:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',bookings:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
 guests:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-4-5.5"/>',staff:'<path d="M12 2l3 6 6 1-4.5 4 1 6.5L12 16l-5.5 3.5 1-6.5L3 9l6-1z"/>',
 analytics:'<path d="M3 20h18M6 16v-5M11 16V7M16 16v-8M21 16V4"/>',certs:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M8 15h3"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
+Object.assign(I,{myday:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',stock:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+finance:'<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',messages:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',rules:'<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/>'});
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
-const NAV=[['today','Сегодня'],['board','Шахматка'],['bookings','Брони'],['guests','Гости'],['staff','Персонал'],['analytics','Аналитика'],['certs','Сертификаты'],['settings','Интеграции']];
-const ACCESS={owner:NAV.map(n=>n[0]),admin:['today','board','bookings','guests','staff','certs','settings'],banshchik:['board','bookings']};
+const NAV=[['today','Сегодня'],['myday','Мой день'],['board','Шахматка'],['bookings','Брони'],['guests','Гости'],['staff','Персонал'],['stock','Склад'],['finance','Финансы'],['analytics','Аналитика'],['certs','Сертификаты'],['messages','Сообщения'],['rules','Правила и доступ'],['settings','Интеграции']];
+const ACCESS={owner:NAV.map(n=>n[0]).filter(v=>v!='myday'),admin:['today','board','bookings','guests','staff','stock','certs','messages','rules','settings'],banshchik:['myday','board']};
 const S={user:null,view:location.hash.slice(1).split('?')[0]||'today',date:null,meta:null,cache:{}};
 const ST={new:'Новая',confirmed:'Подтверждена',paid:'Предоплата',arrived:'Гости в бане',done:'Завершена',cancelled:'Отменена',no_show:'Не пришли'};
 const st=s=>`<span class="st ${s}"><i></i>${ST[s]||s}</span>`;
@@ -180,7 +182,7 @@ async function boot(){const m=await (await fetch('/api/crm/me')).json();S.user=m
 function render(){
  if(!S.user)return renderLogin();
  const allow=ACCESS[S.user.role];if(!allow.includes(S.view))S.view=allow[0];
- $('#root').innerHTML=`<div class="app"><aside><div class="logo">Носовихинские<br>бани<small>CRM · управление</small></div><nav>${NAV.filter(n=>allow.includes(n[0])).map((n,i)=>(i==6?'<div class="sep"></div>':'')+`<button data-v="${n[0]}" class="${S.view==n[0]?'on':''}">${icon(n[0])}<span>${n[1]}</span></button>`).join('')}</nav>
+ $('#root').innerHTML=`<div class="app"><aside><div class="logo">Носовихинские<br>бани<small>CRM · управление</small></div><nav>${NAV.filter(n=>allow.includes(n[0])).map((n,i)=>(n[0]=='certs'||(n[0]=='board'&&S.user.role=='banshchik')?'<div class="sep"></div>':'')+`<button data-v="${n[0]}" class="${S.view==n[0]?'on':''}">${icon(n[0])}<span>${n[1]}</span></button>`).join('')}</nav>
  <div class="who"><b>${esc(S.user.name)}</b><span>${S.user.role_ru}</span><br><button id="logout">Сменить роль</button></div></aside><main id="main"></main></div>`;
  $$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));$('#logout').onclick=async()=>{await api('logout',{});S.user=null;render()};
  VIEWS[S.view]().catch(e=>{if(e!=='auth')$('#main').innerHTML=`<div class="empty">${esc(e)}</div>`});
@@ -188,10 +190,13 @@ function render(){
 function go(v,qs=''){S.view=v;S.qs=new URLSearchParams(qs);history.replaceState(null,'','#'+v+(qs?'?'+qs:''));render();scrollTo(0,0)}
 function head(t,extra=''){return `<div class="top"><h1>${t}</h1>${S.demo?'<span class="pill demo">Демо-данные</span>':''}${extra}</div>`}
 function renderLogin(){
+ if(!S.demo){$('#root').innerHTML=`<div class="login"><div class="box"><h1>Носовихинские бани</h1><p>Вход в CRM</p><div class="roles"><input id="lg" placeholder="Логин" autocomplete="username"><input id="pw" type="password" placeholder="Пароль" autocomplete="current-password"><button class="btn pri" id="go" style="justify-content:center;padding:14px">Войти</button><div id="er" class="down" style="text-align:center"></div></div></div></div>`;
+  const go=async()=>{try{const r=await api('login',{login:$('#lg').value,password:$('#pw').value});S.user=r.user;S.meta=await api('meta');S.date=S.meta.now.slice(0,10);S.view=S.user.role=='banshchik'?'myday':'today';render()}catch(e){$('#er').textContent=e}};
+  $('#go').onclick=go;$('#pw').onkeydown=e=>{if(e.key=='Enter')go()};return}
  $('#root').innerHTML=`<div class="login"><div class="box"><div class="pill demo">Демо-версия</div><h1>Носовихинские бани</h1><p>CRM для бань: брони, гости, персонал, аналитика и онлайн-оплата</p>
  <div class="roles">${[['owner','Владелец','Вся аналитика, финансы, зарплаты'],['admin','Администратор','Брони, гости, касса, сертификаты'],['banshchik','Банщик','Своё расписание и процедуры']].map(r=>`<button data-r="${r[0]}"><span><b>${r[1]}</b><small>${r[2]}</small></span><span style="color:var(--brass)">→</span></button>`).join('')}</div>
  <p class="muted" style="margin-top:22px;font-size:12px">В боевой версии — вход по логину и паролю, у каждого сотрудника свои права</p></div></div>`;
- $$('.roles button').forEach(b=>b.onclick=async()=>{const r=await api('login',{role:b.dataset.r});S.user=r.user;S.meta=await api('meta');S.date=S.meta.now.slice(0,10);S.view=b.dataset.r=='banshchik'?'board':'today';render()});
+ $$('.roles button').forEach(b=>b.onclick=async()=>{const r=await api('login',{role:b.dataset.r});S.user=r.user;S.meta=await api('meta');S.date=S.meta.now.slice(0,10);S.view=b.dataset.r=='banshchik'?'myday':'today';render()});
 }
 
 /* ---------- графики ---------- */
@@ -228,7 +233,7 @@ VIEWS.today=async()=>{
   <div class="card kpi"><div class="l">Брони бань и кабинетов</div><div class="v">${w.bookings}</div><div class="d">${delta(w.bookings,p.bookings)}</div></div>
   <div class="card kpi"><div class="l">Средний чек брони</div><div class="v">${rub(w.avg_check)}</div><div class="d">${delta(w.avg_check,p.avg_check)}</div></div>
   <div class="card kpi"><div class="l">Гостей в общем зале</div><div class="v">${w.visits}</div><div class="d">${delta(w.visits,p.visits)}</div></div>
- </div>
+ </div><div class="row" style="margin-top:12px;gap:22px;font-size:13px" class="dim"><span class="dim">Оценка гостей за 30 дней: <b style="color:var(--brass)">${d.rating.a?String(d.rating.a).replace('.',','):'—'} ★</b> (${d.rating.n})</span><span class="dim">Лист ожидания: <b>${d.waitlist}</b></span><span class="dim">Склад: ${d.low.length?`<b class="down">заканчивается ${d.low.length} поз.</b>`:'<span class="ok">в порядке</span>'}</span></div>
  <div class="grid g21" style="margin-top:16px">
   <div class="card"><h3>Выручка по дням<span class="r">последние 7 дней</span></h3><div class="chart" id="ch"></div></div>
   <div class="card"><h3>Сегодня в работе</h3><div class="kpi"><div class="l">Броней на сегодня</div><div class="v">${d.today.n}</div></div>
@@ -279,13 +284,16 @@ VIEWS.board=async()=>{
 /* ---------- БРОНИ ---------- */
 VIEWS.bookings=async()=>{
  const qs=S.qs||new URLSearchParams(location.hash.split('?')[1]||'');const f={from:qs.get('from')||S.meta.now.slice(0,10),to:qs.get('to')||addDays(S.meta.now.slice(0,10),14),status:qs.get('status')||'',q:qs.get('q')||''};
- const load=async()=>{const rows=await api('bookings?'+new URLSearchParams(f));
+ const load=async()=>{if(f.status=='waitlist'){const w=await api('waitlist');
+  $('#bl').innerHTML=w.length?`<table class="tbl"><thead><tr><th>Дата</th><th>Время</th><th>Баня</th><th>Гость</th><th>Гостей</th><th>Статус</th><th></th></tr></thead><tbody>${w.map(x=>`<tr><td>${dlabel(x.date)}</td><td>${x.from_t}–${x.to_t}</td><td>${esc(x.rname)}</td><td>${esc(x.gname)}<div class="muted" style="font-size:12px">${esc(x.gphone)}</div></td><td>${x.guests}</td><td>${{wait:'ждёт',offered:'<span class="ok">предложено</span>',done:'записан',closed:'закрыто'}[x.status]||x.status}</td><td class="num">${x.status!='closed'?`<button class="btn sm ghost" data-wc="${x.id}">закрыть</button>`:''}</td></tr>`).join('')}</tbody></table><p class="muted" style="font-size:12px;margin-top:10px">Когда бронь отменяют, система сама отправляет гостям из листа предложение на освободившееся время.</p>`:'<div class="empty">Лист ожидания пуст</div>';
+  $$('[data-wc]').forEach(b=>b.onclick=async()=>{await api('waitlist',{id:+b.dataset.wc,status:'closed'});load()});return}
+  const rows=await api('bookings?'+new URLSearchParams(f));
   $('#bl').innerHTML=rows.length?`<table class="tbl"><thead><tr><th>Код</th><th>Дата и время</th><th>Баня</th><th>Гость</th><th>Источник</th><th>Статус</th><th class="num">Сумма</th><th class="num">Оплачено</th></tr></thead><tbody>${rows.map(b=>`<tr class="click" data-b="${b.id}"><td class="muted">${b.code}</td><td>${dlabel(b.start.slice(0,10))}, ${b.start.slice(11)}–${b.end.slice(11)}</td><td><i class="dot" style="background:${b.color}"></i>${esc(b.rname)}</td><td>${esc(b.gname)}<div class="muted" style="font-size:12px">${esc(b.gphone)}</div></td><td class="dim">${esc(b.source)}</td><td>${st(b.status)}</td><td class="num">${rub(b.total)}</td><td class="num ${b.paid>=b.prepay?'':'down'}">${rub(b.paid)}</td></tr>`).join('')}</tbody></table>
   <div class="muted" style="margin-top:10px;font-size:12px">${rows.length} броней · на сумму ${rub(rows.reduce((s,b)=>s+b.total,0))}</div>`:'<div class="empty">Ничего не найдено</div>';
   $$('[data-b]').forEach(e=>e.onclick=()=>openBooking(e.dataset.b))};
  $('#main').innerHTML=head('Брони',S.user.role!='banshchik'?'<button class="btn pri" id="nb">+ Новая бронь</button>':'')+`
  <div class="card"><div class="row" style="margin-bottom:14px"><input id="q" placeholder="Имя, телефон или код брони" value="${esc(f.q)}" style="max-width:280px"><input type="date" id="f1" value="${f.from}" style="width:160px"><span class="muted">—</span><input type="date" id="f2" value="${f.to}" style="width:160px"></div>
- <div class="chips" id="chips">${[['','Все'],['nopay','Без предоплаты'],['new','Новые'],['paid','С предоплатой'],['arrived','В бане'],['done','Завершены'],['cancelled','Отменены']].map(c=>`<button class="chip ${f.status==c[0]?'on':''}" data-s="${c[0]}">${c[1]}</button>`).join('')}</div><div id="bl" style="margin-top:14px;overflow:auto"></div></div>`;
+ <div class="chips" id="chips">${[['','Все'],['nopay','Без предоплаты'],['new','Новые'],['paid','С предоплатой'],['arrived','В бане'],['done','Завершены'],['cancelled','Отменены'],['waitlist','Лист ожидания']].map(c=>`<button class="chip ${f.status==c[0]?'on':''}" data-s="${c[0]}">${c[1]}</button>`).join('')}</div><div id="bl" style="margin-top:14px;overflow:auto"></div></div>`;
  let tm;$('#q').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{f.q=e.target.value;load()},250)};$('#f1').onchange=e=>{f.from=e.target.value;load()};$('#f2').onchange=e=>{f.to=e.target.value;load()};
  $$('#chips .chip').forEach(c=>c.onclick=()=>{f.status=c.dataset.s;if(f.status=='done'||f.status=='cancelled'){f.from=addDays(S.meta.now.slice(0,10),-30);$('#f1').value=f.from}$$('#chips .chip').forEach(x=>x.classList.toggle('on',x==c));load()});
  if($('#nb'))$('#nb').onclick=()=>editBooking({});load();
@@ -301,14 +309,14 @@ async function openBooking(id){
  drawer(`<div class="muted" style="font-size:12px">${b.code} · создана ${b.created.slice(0,16)} · ${esc(b.source)}</div><h2 style="margin-top:6px">${esc(b.rname)}</h2>
  <div class="row" style="margin-top:8px">${st(b.status)}</div>
  <dl class="kv"><dt>Когда</dt><dd>${dlabel(b.start.slice(0,10))}, ${b.start.slice(11)}–${b.end.slice(11)}</dd><dt>Гость</dt><dd><a href="#" id="gl">${esc(b.gname)}</a><br><a href="tel:${esc(b.gphone)}">${esc(b.gphone)}</a> · бонусов ${rub(b.gbonus)}</dd><dt>Гостей</dt><dd>${b.guests}</dd>${b.comment?`<dt>Комментарий</dt><dd>${esc(b.comment)}</dd>`:''}</dl>
- <div class="card" style="padding:14px"><h3>Состав</h3><div class="sum"><span>${esc(b.rname)}, ${b.start.slice(11)}–${b.end.slice(11)}</span><span>${rub(b.total-b.items.reduce((s,i)=>s+i.price*i.qty,0))}</span></div>
+ <div class="card" style="padding:14px"><h3>Состав</h3><div class="sum"><span>${esc(b.rname)}, ${b.start.slice(11)}–${b.end.slice(11)}</span><span>${rub(b.total+(b.discount||0)-b.items.reduce((s,i)=>s+i.price*i.qty,0))}</span></div>
  ${b.items.map(i=>`<div class="sum"><span>${esc(i.name)} <span class="muted">· ${i.start.slice(11)}${i.sname?' · '+esc(i.sname):''}</span></span><span>${rub(i.price*i.qty)}</span></div>`).join('')}
- <div class="sum big"><b>Итого</b><b>${rub(b.total)}</b></div><div class="sum"><span class="dim">Предоплата ${S.meta.prepay_pct}%</span><span>${rub(b.prepay)}</span></div><div class="sum"><span class="dim">Оплачено</span><span class="${b.paid>=b.prepay?'up':'down'}">${rub(b.paid)}</span></div><div class="sum" style="border:0"><span class="dim">Остаток</span><b>${rub(due)}</b></div></div>
- ${b.payments.length?`<div style="margin-top:14px">${b.payments.map(p=>`<div class="sum" style="font-size:12px"><span>${p.created.slice(5)} · ${esc(p.method)}</span><span class="${p.status=='succeeded'?'ok':p.status=='pending'?'wait':'down'}">${rub(p.amount)} · ${p.status=='succeeded'?'оплачено':p.status=='pending'?'ждём оплату':'отменён'}</span></div>`).join('')}</div>`:''}
+ ${b.discount?`<div class="sum"><span>Промокод ${esc(b.promo)}</span><span class="up">−${rub(b.discount)}</span></div>`:''}<div class="sum big"><b>Итого</b><b>${rub(b.total)}</b></div><div class="sum"><span class="dim">Предоплата ${S.meta.prepay_pct}%</span><span>${rub(b.prepay)}</span></div><div class="sum"><span class="dim">Оплачено</span><span class="${b.paid>=b.prepay?'up':'down'}">${rub(b.paid)}</span></div><div class="sum" style="border:0"><span class="dim">Остаток</span><b>${rub(due)}</b></div></div>
+ ${b.payments.length?`<div style="margin-top:14px">${b.payments.map(p=>`<div class="sum" style="font-size:12px"><span>${p.created.slice(5)} · ${esc(p.method)}</span><span class="${p.amount<0?'down':p.status=='succeeded'?'ok':p.status=='pending'?'wait':'down'}">${rub(p.amount)} · ${p.amount<0?'возврат':p.status=='succeeded'?'оплачено':p.status=='pending'?'ждём оплату':'отменён'}</span></div>`).join('')}</div>`:''}
  <div id="pl"></div>
  ${can?`<div class="row" style="margin-top:18px">${nextAct.map(a=>`<button class="btn pri" data-st="${a[0]}">${a[1]}</button>`).join('')}
  ${due>0&&!['cancelled','no_show','done'].includes(b.status)?`<button class="btn" id="paylink">Ссылка на оплату ${rub(pre||due)}</button><button class="btn" id="cash">Принять оплату</button>`:''}
- ${!['done','cancelled','no_show'].includes(b.status)?`<button class="btn ghost" id="edit">Изменить</button><button class="btn ghost danger" data-st="cancelled">Отменить</button>${b.status!='arrived'?'<button class="btn ghost danger" data-st="no_show">Не пришли</button>':''}`:''}</div>`:''}`);
+ ${!['done','cancelled','no_show'].includes(b.status)?`<button class="btn ghost" id="edit">Изменить</button><button class="btn ghost danger" id="cnl">Отменить</button>${b.status!='arrived'?'<button class="btn ghost danger" data-st="no_show">Не пришли</button>':''}`:''}</div>`:''}`);
  $('#gl').onclick=e=>{e.preventDefault();openGuest(b.guest_id)};
  $$('[data-st]').forEach(x=>x.onclick=async()=>{await api(`bookings/${id}/status`,{status:x.dataset.st});toast(ST[x.dataset.st]);openBooking(id);refresh()});
  if($('#paylink'))$('#paylink').onclick=async()=>{const r=await api(`bookings/${id}/pay`,{amount:pre||due});const url=r.url.startsWith('http')?r.url:location.origin+r.url;
@@ -317,6 +325,11 @@ async function openBooking(id){
  if($('#cash'))$('#cash').onclick=()=>{$('#pl').innerHTML=`<div class="paylink row"><input id="am" type="number" value="${due}" style="width:120px"><select id="mt" style="width:150px"><option>Карта</option><option>Наличные</option><option>Сертификат</option><option>Бонусы</option></select><button class="btn pri sm" id="ok">Провести</button></div>`;
   $('#ok').onclick=async()=>{await api(`bookings/${id}/cash`,{amount:+$('#am').value,method:$('#mt').value});toast('Оплата проведена');openBooking(id);refresh()}};
  if($('#edit'))$('#edit').onclick=()=>editBooking(b);
+ if($('#cnl'))$('#cnl').onclick=()=>{const left=(new Date(b.start.replace(' ','T'))-new Date(S.meta.now.replace(' ','T')))/36e5;
+  $('#pl').innerHTML=`<div class="paylink"><b>Отменить бронь?</b><br>${b.paid>0?`До визита ${Math.max(0,Math.round(left))} ч. ${left>=24?'Отмена бесплатная — вернём '+rub(b.paid)+' гостю автоматически.':'Срок бесплатной отмены прошёл — по правилам предоплата остаётся у бань.'}`:'Оплат по брони нет.'}
+  <div class="row" style="margin-top:10px"><button class="btn sm danger" id="c1">Отменить${b.paid>0?(left>=24?' и вернуть':' без возврата'):''}</button>${b.paid>0?`<button class="btn sm ghost" id="c2">${left>=24?'Отменить без возврата':'Вернуть всё равно'}</button>`:''}</div></div>`;
+  const go=async refund=>{await api(`bookings/${id}/status`,{status:'cancelled',refund});toast('Бронь отменена');openBooking(id);refresh()};
+  $('#c1').onclick=()=>go(left>=24);if($('#c2'))$('#c2').onclick=()=>go(!(left>=24))};
 }
 function refresh(){if(['board','bookings','today'].includes(S.view))VIEWS[S.view]()}
 
@@ -332,6 +345,7 @@ function editBooking(b){
  <div class="grid g3" style="gap:10px"><label class="f">Дата<input type="date" id="dd" value="${date}"></label><label class="f">Начало<input type="time" id="tt" value="${time}" step="1800"></label><label class="f">Часов<input type="number" id="hh" value="${hours}" min="1" max="14" step="0.5"></label></div>
  <label class="f">Гостей<input type="number" id="gg" value="${b.guests||4}" min="1" max="20"></label>
  <div><div class="row" style="justify-content:space-between"><span class="dim" style="font-size:12px">Услуги: парения, мойки, массаж</span><button class="btn sm" id="adds">+ Услуга</button></div><div id="svl"></div></div>
+ <label class="f">Промокод<input id="pr" value="${esc(b.promo||'')}" placeholder="если есть" style="text-transform:uppercase"></label>
  <label class="f">Комментарий<textarea id="cm" rows="2">${esc(b.comment||'')}</textarea></label>
  <label class="f">Источник<select id="so">${['Телефон','Сайт','Яндекс Карты','2ГИС','Пришли без брони','Повторно'].map(s=>`<option ${s==b.source?'selected':''}>${s}</option>`).join('')}</select></label>
  <div class="card" style="padding:14px"><div class="sum big"><b>Итого</b><b id="tot"></b></div><div class="sum" style="border:0"><span class="dim">Предоплата ${S.meta.prepay_pct}%</span><span id="pre"></span></div></div>
@@ -340,8 +354,9 @@ function editBooking(b){
   return `<div class="svcrow"><select data-k="${k}" class="sv">${SV.map(x=>`<option value="${x.id}" ${x.id==s.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><select data-k="${k}" class="sf"><option value="">мастер</option>${who.map(x=>`<option value="${x.id}" ${x.id==it.staff_id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><span class="num">${rub(s.price)}</span><button class="btn sm ghost" data-del="${k}">×</button></div>`}).join('');
   $$('.sv').forEach(e=>e.onchange=()=>{items[e.dataset.k].service_id=+e.value;items[e.dataset.k].staff_id=null;drawItems()});$$('.sf').forEach(e=>e.onchange=()=>items[e.dataset.k].staff_id=+e.value||null);
   $$('[data-del]').forEach(e=>e.onclick=()=>{items.splice(e.dataset.del,1);drawItems()});calc()};
- const calc=()=>{const r=R.find(r=>r.id==$('#rs').value),h=+$('#hh').value||r.min_hours;let base=r.kind=='chan'?r.price+Math.max(0,h-r.min_hours)*2000:r.price*Math.max(h,r.min_hours);
-  const t=base+items.reduce((s,it)=>s+(SV.find(x=>x.id==it.service_id)||{price:0}).price,0);$('#tot').textContent=rub(t);$('#pre').textContent=rub(Math.round(t*S.meta.prepay_pct/100/100)*100)};
+ let qt;const calc=()=>{clearTimeout(qt);qt=setTimeout(async()=>{try{const qq=await (await fetch('/api/crm/public/quote?'+new URLSearchParams({resource:$('#rs').value,start:$('#dd').value+' '+$('#tt').value,hours:$('#hh').value,items:items.map(i=>i.service_id).join(','),promo:$('#pr').value.trim()}))).json();
+  $('#tot').innerHTML=rub(qq.total)+(qq.rule_off||qq.promo_off?` <span class="up" style="font-size:12px;font-weight:400">скидка ${rub(qq.rule_off+qq.promo_off)}</span>`:'');$('#pre').textContent=rub(qq.prepay)}catch(e){}},200)};
+ ['#dd','#tt','#pr'].forEach(s=>$(s).addEventListener('input',calc));
  $('#rs').onchange=()=>{const r=R.find(r=>r.id==$('#rs').value);if(+$('#hh').value<r.min_hours)$('#hh').value=r.min_hours;calc()};$('#hh').oninput=calc;
  $('#adds').onclick=()=>{items.push({service_id:SV[0].id,staff_id:null});drawItems()};drawItems();
  if($('#ph')&&b.gphone){$('#ph').value=b.gphone;$('#nm').value=b.gname;$('#ph').dataset.gid=b.guest_id}
@@ -349,7 +364,7 @@ function editBooking(b){
   $('#gs').innerHTML=g.slice(0,3).map(x=>`<button class="chip" data-g='${JSON.stringify({id:x.id,name:x.name,phone:x.phone})}'>${esc(x.name)} · ${esc(x.phone)} · ${x.visits} виз.</button>`).join(' ');
   $$('#gs [data-g]').forEach(c=>c.onclick=()=>{const g=JSON.parse(c.dataset.g);$('#ph').value=g.phone;$('#nm').value=g.name;$('#ph').dataset.gid=g.id;$('#gs').innerHTML='<span class="ok">Постоянный гость</span>'})},250)}}
  $('#cn').onclick=()=>b.id?openBooking(b.id):closeDrawer();
- $('#sv').onclick=async()=>{try{const body={id:b.id,guest_id:b.guest_id||($('#ph')&&$('#ph').dataset.gid),name:$('#nm')&&$('#nm').value,phone:$('#ph')&&$('#ph').value,resource_id:+$('#rs').value,start:$('#dd').value+' '+$('#tt').value,hours:+$('#hh').value,guests:+$('#gg').value,comment:$('#cm').value,source:$('#so').value,
+ $('#sv').onclick=async()=>{try{const body={id:b.id,guest_id:b.guest_id||($('#ph')&&$('#ph').dataset.gid),name:$('#nm')&&$('#nm').value,phone:$('#ph')&&$('#ph').value,resource_id:+$('#rs').value,start:$('#dd').value+' '+$('#tt').value,hours:+$('#hh').value,guests:+$('#gg').value,comment:$('#cm').value,promo:$('#pr').value.trim(),source:$('#so').value,
   items:items.map((it,k)=>({...it,start:$('#dd').value+' '+$('#tt').value}))};if(!b.id&&!body.phone)throw 'Укажите телефон гостя';
   const r=await api('bookings',body);toast('Бронь сохранена');openBooking(r.id);refresh()}catch(e){$('#er').textContent=e}};
 }
@@ -370,11 +385,19 @@ VIEWS.guests=async()=>{
 async function openGuest(id){const g=await api('guests/'+id);const done=g.history.filter(h=>h.status=='done');
  drawer(`<div class="muted" style="font-size:12px">гость с ${g.created.slice(0,10)} · ${esc(g.source)}</div><h2 style="margin-top:6px">${esc(g.name)}</h2>
  <dl class="kv"><dt>Телефон</dt><dd><a href="tel:${esc(g.phone)}">${esc(g.phone)}</a></dd><dt>День рождения</dt><dd>${g.birthday?g.birthday.slice(8)+'.'+g.birthday.slice(5,7):'—'}</dd><dt>Бонусы</dt><dd>${rub(g.bonus)} <span class="muted">· 5% с каждого визита</span></dd>
- <dt>Визитов</dt><dd>${done.length} · потратил ${rub(done.reduce((s,h)=>s+h.total,0))}</dd><dt>Любимое</dt><dd>${(()=>{const c={};g.history.forEach(h=>c[h.rname]=(c[h.rname]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>esc(x[0])).join(', ')||'—'})()}</dd></dl>
+ <dt>Визитов</dt><dd>${done.length} · потратил ${rub(done.reduce((s,h)=>s+h.total,0))}</dd><dt>Приведи друга</dt><dd>${g.promo?`<b>${esc(g.promo.code)}</b> · использовали ${g.promo.uses} раз`:'<a href="#" id="mkp">создать промокод</a>'}</dd><dt>Любимое</dt><dd>${(()=>{const c={};g.history.forEach(h=>c[h.rname]=(c[h.rname]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>esc(x[0])).join(', ')||'—'})()}</dd></dl>
  ${S.user.role!='banshchik'?`<div class="row"><button class="btn pri" id="nb">+ Бронь для гостя</button><a class="btn" href="https://wa.me/${g.phone.replace(/\D/g,'')}" target="_blank">WhatsApp</a></div>`:''}
+ ${g.passes.length||S.user.role!='banshchik'?`<h3 style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);font-weight:500;margin:22px 0 8px">Абонементы</h3>
+ ${g.passes.map(p=>`<div class="sum"><span>${esc(p.name)}<br><span class="muted" style="font-size:12px">до ${p.expires}</span></span><span class="row" style="gap:8px">${p.total-p.used} из ${p.total}${p.used<p.total?`<button class="btn sm" data-use="${p.id}">−1 визит</button>`:''}</span></div>`).join('')}
+ <button class="btn sm" id="sp" style="margin-top:8px">+ Продать абонемент</button>`:''}
+ ${g.waitlist.length?`<h3 style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);font-weight:500;margin:22px 0 8px">Ждёт освобождения</h3>${g.waitlist.map(w=>`<div class="sum"><span>${esc(w.rname)}</span><span>${dlabel(w.date)}, ${w.from_t}–${w.to_t}</span></div>`).join('')}`:''}
  <h3 style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);font-weight:500;margin:22px 0 8px">История</h3>
- <div class="list">${g.history.map(h=>`<div class="it" data-b="${h.id}"><div class="m"><b>${esc(h.rname)}</b> · ${dlabel(h.start.slice(0,10))} ${h.start.slice(0,4)}<div>${esc(h.svc||'без услуг')} · ${rub(h.total)}</div></div>${st(h.status)}</div>`).join('')||'<div class="muted">Визитов пока нет</div>'}</div>`);
- $$('#drawer [data-b]').forEach(e=>e.onclick=()=>openBooking(e.dataset.b));if($('#nb'))$('#nb').onclick=()=>editBooking({guest_id:g.id,gname:g.name,gphone:g.phone,id:undefined})}
+ <div class="list">${g.history.map(h=>`<div class="it" data-b="${h.id}"><div class="m"><b>${esc(h.rname)}</b> · ${dlabel(h.start.slice(0,10))} ${h.start.slice(0,4)}<div>${esc(h.svc||'без услуг')} · ${rub(h.total)}${h.rating?' · оценка '+h.rating+'★':''}</div></div>${st(h.status)}</div>`).join('')||'<div class="muted">Визитов пока нет</div>'}</div>`);
+ $$('#drawer [data-b]').forEach(e=>e.onclick=()=>openBooking(e.dataset.b));
+ if($('#mkp'))$('#mkp').onclick=async e=>{e.preventDefault();const r=await api('promos',{for_guest:g.id});toast('Промокод '+r.code);openGuest(id)};
+ $$('[data-use]').forEach(b=>b.onclick=async()=>{await api(`passes/${b.dataset.use}/use`,{});toast('Посещение списано');openGuest(id)});
+ if($('#sp'))$('#sp').onclick=async()=>{const st=await api('settings');const box=document.createElement('div');box.className='paylink';box.innerHTML=`<b>Абонемент</b><div class="grid" style="gap:8px;margin-top:8px">${st.pass_types.map((p,i)=>`<label class="row" style="flex-wrap:nowrap"><input type="radio" name="pt" value="${i}" ${i?'':'checked'} style="width:auto"> ${esc(p.name)} — <b>${rub(p.price)}</b></label>`).join('')}<select id="pm"><option>Карта</option><option>Наличные</option></select><button class="btn sm pri" id="pok">Продать</button></div>`;
+  $('#sp').replaceWith(box);$('#pok').onclick=async()=>{await api('passes',{guest_id:g.id,type:+document.querySelector('[name=pt]:checked').value,method:$('#pm').value});toast('Абонемент продан');openGuest(id)}};if($('#nb'))$('#nb').onclick=()=>editBooking({guest_id:g.id,gname:g.name,gphone:g.phone,id:undefined})}
 
 /* ---------- ПЕРСОНАЛ ---------- */
 VIEWS.staff=async()=>{
@@ -412,8 +435,8 @@ VIEWS.analytics=async()=>{
 
 /* ---------- СЕРТИФИКАТЫ ---------- */
 VIEWS.certs=async()=>{const rows=await api('certs');const act=rows.filter(c=>c.status=='active');
- $('#main').innerHTML=head('Сертификаты',`<button class="btn pri" id="nc">+ Продать сертификат</button>`)+`<div class="grid g3"><div class="card kpi"><div class="l">Активных</div><div class="v">${act.length}</div></div><div class="card kpi"><div class="l">Остаток на руках у гостей</div><div class="v">${rub(act.reduce((s,c)=>s+c.balance,0))}</div></div><div class="card kpi"><div class="l">Продано всего</div><div class="v">${rub(rows.reduce((s,c)=>s+c.nominal,0))}</div></div></div>
- <div class="card" style="margin-top:16px;overflow:auto"><table class="tbl"><thead><tr><th>Номер</th><th>Покупатель</th><th class="num">Номинал</th><th class="num">Остаток</th><th>Продан</th><th>Действует до</th><th>Статус</th></tr></thead><tbody>${rows.map(c=>`<tr><td>${c.code}</td><td>${esc(c.buyer)}</td><td class="num">${rub(c.nominal)}</td><td class="num">${rub(c.balance)}</td><td class="dim">${c.created}</td><td class="dim">${c.expires}</td><td>${c.status=='active'?'<span class="ok">активен</span>':'<span class="muted">использован</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+ $('#main').innerHTML=head('Сертификаты',`<a class="btn" href="/crm/cert/" target="_blank">Страница онлайн-продажи ↗</a><button class="btn pri" id="nc">+ Продать сертификат</button>`)+`<div class="grid g3"><div class="card kpi"><div class="l">Активных</div><div class="v">${act.length}</div></div><div class="card kpi"><div class="l">Остаток на руках у гостей</div><div class="v">${rub(act.reduce((s,c)=>s+c.balance,0))}</div></div><div class="card kpi"><div class="l">Продано всего</div><div class="v">${rub(rows.reduce((s,c)=>s+c.nominal,0))}</div></div></div>
+ <div class="card" style="margin-top:16px;overflow:auto"><table class="tbl"><thead><tr><th>Номер</th><th>Покупатель</th><th class="num">Номинал</th><th class="num">Остаток</th><th>Продан</th><th>Действует до</th><th>Статус</th></tr></thead><tbody>${rows.map(c=>`<tr><td>${c.code}</td><td>${esc(c.buyer)}</td><td class="num">${rub(c.nominal)}</td><td class="num">${rub(c.balance)}</td><td class="dim">${c.created}</td><td class="dim">${c.expires}</td><td>${c.status=='active'?'<span class="ok">активен</span>':'<span class="muted">использован</span>'}${c.token?' <span class="muted" style="font-size:11px">· онлайн</span>':''}</td></tr>`).join('')}</tbody></table></div>`;
  $('#nc').onclick=()=>{drawer(`<h2>Продать сертификат</h2><div class="grid" style="gap:12px;margin-top:18px"><div class="chips" id="nm">${[5000,10000,35000].map((n,i)=>`<button class="chip ${i==1?'on':''}" data-n="${n}">${rub(n)}</button>`).join('')}</div><label class="f">Покупатель<input id="by"></label><button class="btn pri" id="ok">Оформить</button><p class="muted" style="font-size:12px">В боевой версии сертификат можно купить на сайте с оплатой через ЮKassa — гость сразу получит PDF.</p></div>`);
   let n=10000;$$('#nm .chip').forEach(c=>c.onclick=()=>{n=+c.dataset.n;$$('#nm .chip').forEach(x=>x.classList.toggle('on',x==c))});$('#ok').onclick=async()=>{const r=await api('certs',{nominal:n,buyer:$('#by').value});toast('Сертификат '+r.code);closeDrawer();VIEWS.certs()}}};
 
@@ -425,12 +448,138 @@ VIEWS.settings=async()=>{const log=await api('log');const host=location.host.inc
  ${Int('Ю','ЮKassa — онлайн-оплата',S.yk?['ok','боевой режим']:['wait','демо-режим'],`Предоплата ${S.meta.prepay_pct}% при бронировании на сайте и по ссылке из CRM: карты, СБП, SberPay, T-Pay. Статус оплаты приходит автоматически. ${S.receipt?'Чеки 54-ФЗ отправляются через ЮKassa.':'Чеки 54-ФЗ — через «Чеки от ЮKassa» или вашу онлайн-кассу.'}<br><span class="muted">Адрес уведомлений: ${host}/api/pay/yookassa</span>`)}
  ${Int('i','iiko — касса и ресторан',['wait','этап 2'],'Выручка ресторана, чеки и проданные билеты общего зала подтягиваются из iiko через iikoCloud API каждую ночь. Брони с предоплатой видны кассиру.')}
  ${Int('Я','Яндекс Бизнес и 2ГИС',['wait','этап 2'],'Кнопка «Записаться» в карточках ведёт на онлайн-бронь. Источник «Яндекс Карты» считается в аналитике отдельно.')}
- ${Int('M','Уведомления MAX и почта',['ok','работает'],'Новые заявки и оплаты приходят администратору в MAX и на nosbani@bk.ru. Гостю — напоминание за день до визита.')}</div>
+ ${Int('S','SMS гостям',['wait','подключить'],'Напоминание за сутки, просьба оценить визит, лист ожидания и рассылки. Через sms.ru: ключ вводится один раз на сервере, около 3–5 ₽ за SMS.')}
+ ${Int('M','Уведомления MAX и почта',['ok','работает'],'Онлайн-брони, оплаты, отмены, лист ожидания, низкие оценки — администратору в MAX. Каждое утро в 9:00 — отчёт владельцу: выручка, брони, склад.')}</div>
  <div class="card"><h3>Правила</h3><div class="sum"><span>Предоплата за бани, кабинеты и чан</span><b>${S.meta.prepay_pct}%</b></div><div class="sum"><span>Минимальная бронь бани</span><b>${S.meta.resources[0].min_hours} часа</b></div><div class="sum"><span>Бонусы гостям</span><b>5% от визита</b></div><div class="sum"><span>Часы работы</span><b>будни 10–23, выходные 9–23</b></div>
  <h3 style="margin-top:22px">Журнал действий</h3><div style="max-height:360px;overflow:auto">${log.map(l=>`<div style="font-size:12px;padding:6px 0;border-bottom:1px solid var(--line)"><span class="muted">${l.at.slice(5)} · ${esc(l.who)}</span><br>${esc(l.what)}</div>`).join('')}</div>
  ${S.demo&&S.user.role=='owner'?'<button class="btn sm" id="rst" style="margin-top:14px">Пересоздать демо-данные</button>':''}</div></div>`;
  if($('#rst'))$('#rst').onclick=async()=>{$('#rst').disabled=true;$('#rst').textContent='Создаю…';await api('demo-reset',{});S.meta=await api('meta');toast('Демо-данные обновлены');go('today')};
 };
+
+/* ---------- МОЙ ДЕНЬ (банщик, массажист) ---------- */
+VIEWS.myday=async()=>{
+ const sid=S.user.staff_id||'';const d=await api('myday?staff='+sid+'&date='+S.date);const m=d.month||{};
+ $('#main').innerHTML=head('Мой день',`<div class="row"><button class="btn sm" id="pv">←</button><input type="date" id="dt" value="${S.date}" style="width:160px"><button class="btn sm" id="nx">→</button></div>`)+`
+ <div class="grid g3"><div class="card kpi"><div class="l">Процедур сегодня</div><div class="v">${d.items.length}</div><div class="d">${d.items.filter(i=>i.done_at).length} проведено</div></div>
+ <div class="card kpi"><div class="l">Процедур за месяц</div><div class="v">${m.procedures||0}</div><div class="d">продажи ${rub(m.sales||0)}</div></div>
+ <div class="card kpi"><div class="l">Начислено за месяц</div><div class="v">${rub(m.pay||0)}</div><div class="d">${m.shifts||0} смен · ставка + ${d.staff.pct||0}%</div></div></div>
+ <div class="grid g21" style="margin-top:16px"><div class="card"><h3>Процедуры · ${dlabel(S.date)}</h3><div class="list">${d.items.map(i=>`<div class="it" style="cursor:default"><div class="t">${i.start.slice(11)}</div><div class="m"><b>${esc(i.name)}</b><div>${esc(i.rname)} · ${esc(i.gname)} · ${i.guests} гост. · ${rub(i.price)}</div></div>
+ <button class="btn sm ${i.done_at?'':'pri'}" data-done="${i.id}" data-v="${i.done_at?0:1}">${i.done_at?'✓ Проведено':'Отметить'}</button></div>`).join('')||'<div class="empty">На этот день процедур нет</div>'}</div></div>
+ <div class="card"><h3>Мои смены</h3>${d.shifts.map(s=>`<div class="sum"><span>${dlabel(s.date)}</span><b>${s.start}–${s.end}</b></div>`).join('')||'<div class="muted">Смен не назначено</div>'}</div></div>`;
+ $$('[data-done]').forEach(b=>b.onclick=async()=>{await api(`items/${b.dataset.done}/done`,{done:b.dataset.v=='1'});VIEWS.myday()});
+ const setD=v=>{S.date=v;VIEWS.myday()};$('#dt').onchange=e=>setD(e.target.value);$('#pv').onclick=()=>setD(addDays(S.date,-1));$('#nx').onclick=()=>setD(addDays(S.date,1));
+};
+
+/* ---------- СКЛАД ---------- */
+VIEWS.stock=async()=>{
+ const d=await api('stock');const low=d.items.filter(i=>i.low);const val=d.items.reduce((s,i)=>s+i.value,0),sp=d.items.reduce((s,i)=>s+i.spent30,0);
+ const cats=[...new Set(d.items.map(i=>i.cat))];const KIND={in:'Приход',out:'Списано на услугу',writeoff:'Списание',inventory:'Инвентаризация'};
+ $('#main').innerHTML=head('Склад',`<button class="btn" id="inv">Инвентаризация</button><button class="btn" id="ni">+ Позиция</button><button class="btn pri" id="rc">+ Приход</button>`)+`
+ <div class="grid g4"><div class="card kpi"><div class="l">Позиций на складе</div><div class="v">${d.items.length}</div></div>
+ <div class="card kpi"><div class="l">Заканчивается</div><div class="v ${low.length?'down':''}">${low.length}</div><div class="d">ниже минимального остатка</div></div>
+ <div class="card kpi"><div class="l">Остаток на сумму</div><div class="v">${krub(val)}</div><div class="d">по последней цене закупки</div></div>
+ <div class="card kpi"><div class="l">Расход за 30 дней</div><div class="v">${krub(sp)}</div><div class="d">списано на услуги и брак</div></div></div>
+ <div class="card" style="margin-top:16px;overflow:auto"><h3>Остатки<span class="r">списываются автоматически, когда визит завершён</span></h3>
+ <table class="tbl"><thead><tr><th>Позиция</th><th class="num">Остаток</th><th class="num">Минимум</th><th class="num">Расход в день</th><th class="num">Хватит на</th><th class="num">Цена</th><th></th></tr></thead><tbody>
+ ${cats.map(c=>`<tr><td colspan="7" style="color:var(--brass);font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding-top:16px">${esc(c)}</td></tr>`+d.items.filter(i=>i.cat==c).map(i=>`<tr>
+ <td>${i.low?'<span class="down">● </span>':''}${esc(i.name)}</td><td class="num ${i.low?'down':''}"><b>${+i.qty.toFixed(2)}</b> ${esc(i.unit)}</td><td class="num dim">${+i.min_qty} ${esc(i.unit)}</td>
+ <td class="num dim">${i.per_day?+i.per_day.toFixed(2)+' '+esc(i.unit):'—'}</td><td class="num ${i.days_left!==null&&i.days_left<7?'down':''}">${i.days_left===null?'—':i.days_left+' дн.'}</td><td class="num dim">${rub(i.cost)}</td>
+ <td class="num"><button class="btn sm ghost" data-in="${i.id}">+ приход</button><button class="btn sm ghost" data-wo="${i.id}">списать</button><button class="btn sm ghost" data-ed="${i.id}">✎</button></td></tr>`).join('')).join('')}</tbody></table></div>
+ <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Движение<span class="r">приходы, списания, инвентаризация</span></h3><div style="max-height:460px;overflow:auto">
+ ${d.moves.map(m=>`<div class="sum" style="font-size:12px"><span><span class="muted">${m.at.slice(5)}</span> · ${KIND[m.kind]||m.kind} · ${esc(m.name)}${m.note?' <span class="muted">· '+esc(m.note)+'</span>':''}</span><span class="${m.qty>0?'up':'down'}">${m.qty>0?'+':''}${+m.qty.toFixed(2)} ${esc(m.unit)}</span></div>`).join('')}</div></div>
+ <div class="card"><h3>Нормы списания<span class="r">что уходит на одну услугу</span></h3><div style="max-height:460px;overflow:auto">
+ ${(()=>{const g={};d.recipes.forEach(r=>{(g[r.target]=g[r.target]||[]).push(r)});const name=t=>t.startsWith('svc:')?(d.services.find(s=>'svc:'+s.id==t)||{name:'услуга'}).name:{'res:bath':'Баня (на гостя)','res:cabinet':'Кабинет (на гостя)','res:chan':'Молодильный чан'}[t]||t;
+  return Object.entries(g).map(([t,rs])=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b style="font-weight:500">${esc(name(t))}</b><div class="muted" style="font-size:12px;margin-top:3px">${rs.map(r=>`${esc(r.iname)} — ${+r.qty} ${esc(r.unit)}${r.per_guest?' на гостя':''} <a href="#" data-rd="${r.id}">×</a>`).join(' · ')}</div></div>`).join('')})()}
+ </div><div class="row" style="margin-top:12px;flex-wrap:nowrap"><select id="rt" style="flex:2"><option value="res:bath">Баня (на гостя)</option><option value="res:cabinet">Кабинет (на гостя)</option><option value="res:chan">Молодильный чан</option>${d.services.map(s=>`<option value="svc:${s.id}">${esc(s.name)}</option>`).join('')}</select>
+ <select id="ri" style="flex:2">${d.items.map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join('')}</select><input id="rq" type="number" step="0.01" value="1" style="width:80px"><button class="btn sm" id="ra">+</button></div></div></div>`;
+ const move=(id,kind)=>{const i=d.items.find(x=>x.id==id)||d.items[0];drawer(`<h2>${{in:'Приход',writeoff:'Списание',inventory:'Инвентаризация'}[kind]}</h2><div class="grid" style="gap:12px;margin-top:18px">
+  <label class="f">Позиция<select id="mi">${d.items.map(x=>`<option value="${x.id}" ${x.id==i.id?'selected':''}>${esc(x.name)} · остаток ${+x.qty.toFixed(2)} ${esc(x.unit)}</option>`).join('')}</select></label>
+  <label class="f">${kind=='inventory'?'Фактический остаток':'Количество'}<input id="mq" type="number" step="0.01" value="${kind=='inventory'?+i.qty.toFixed(2):''}"></label>
+  ${kind=='in'?`<label class="f">Цена за единицу, ₽<input id="mc" type="number" value="${i.cost}"></label>`:''}
+  <label class="f">Комментарий<input id="mn" placeholder="${kind=='in'?'поставщик, накладная':kind=='writeoff'?'брак, порча':''}"></label>
+  <button class="btn pri" id="mok">Провести</button>${kind=='in'?'<p class="muted" style="font-size:12px">Сумма закупки сама попадёт в расходы (Финансы → «Закупки склада»).</p>':''}</div>`);
+  $('#mok').onclick=async()=>{await api('stock/move',{item_id:+$('#mi').value,qty:+$('#mq').value,kind,cost:$('#mc')?+$('#mc').value:undefined,note:$('#mn').value});toast('Проведено');closeDrawer();VIEWS.stock()}};
+ const editItem=i=>{i=i||{cat:'Расходники',name:'',unit:'шт',min_qty:0,cost:0};drawer(`<h2>${i.id?'Позиция':'Новая позиция'}</h2><div class="grid" style="gap:12px;margin-top:18px">
+  <label class="f">Название<input id="en" value="${esc(i.name)}"></label><div class="grid g3" style="gap:10px"><label class="f">Группа<input id="ec" value="${esc(i.cat)}" list="cl"><datalist id="cl">${cats.map(c=>`<option>${esc(c)}`).join('')}</datalist></label><label class="f">Ед.<input id="eu" value="${esc(i.unit)}"></label><label class="f">Минимум<input id="em" type="number" value="${i.min_qty}"></label></div>
+  <label class="f">Цена за единицу, ₽<input id="ep" type="number" value="${i.cost}"></label><button class="btn pri" id="eok">Сохранить</button></div>`);
+  $('#eok').onclick=async()=>{await api('stock/item',{id:i.id,name:$('#en').value,cat:$('#ec').value,unit:$('#eu').value,min_qty:+$('#em').value,cost:+$('#ep').value});closeDrawer();VIEWS.stock()}};
+ $('#rc').onclick=()=>move(low[0]?low[0].id:d.items[0].id,'in');$('#inv').onclick=()=>move(d.items[0].id,'inventory');$('#ni').onclick=()=>editItem();
+ $$('[data-in]').forEach(b=>b.onclick=()=>move(+b.dataset.in,'in'));$$('[data-wo]').forEach(b=>b.onclick=()=>move(+b.dataset.wo,'writeoff'));$$('[data-ed]').forEach(b=>b.onclick=()=>editItem(d.items.find(i=>i.id==b.dataset.ed)));
+ $$('[data-rd]').forEach(a=>a.onclick=async e=>{e.preventDefault();await api('stock/recipe',{delete:+a.dataset.rd});VIEWS.stock()});
+ $('#ra').onclick=async()=>{const t=$('#rt').value;await api('stock/recipe',{target:t,item_id:+$('#ri').value,qty:+$('#rq').value,per_guest:t.startsWith('res:')&&t!='res:chan'});toast('Норма добавлена');VIEWS.stock()};
+};
+
+/* ---------- ФИНАНСЫ ---------- */
+VIEWS.finance=async()=>{
+ S.month=S.month||S.meta.now.slice(0,7);const f=await api('finance?month='+S.month);
+ const pf=f.plan?Math.round(100*f.R/f.plan):0,pfc=f.plan?Math.round(100*f.forecast/f.plan):0;
+ const mlist=[0,1,2,3,4].map(i=>{const d=new Date(S.meta.now.slice(0,7)+'-15T12:00');d.setMonth(d.getMonth()-i);return iso(d).slice(0,7)});
+ const MN=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];const mname=m=>MN[+m.slice(5)-1]+' '+m.slice(0,4);
+ const exp=Object.entries(f.expenses).sort((a,b)=>b[1]-a[1]),rev=Object.entries(f.revenue).filter(r=>r[1]);
+ $('#main').innerHTML=head('Финансы',`<select id="mo" style="width:190px">${mlist.map(m=>`<option value="${m}" ${m==S.month?'selected':''}>${mname(m)}</option>`).join('')}</select><button class="btn pri" id="ne">+ Расход</button>`)+`
+ <div class="grid g4"><div class="card kpi"><div class="l">Выручка${f.upto<f.to?' на '+f.upto.slice(8)+'.'+f.upto.slice(5,7):''}</div><div class="v">${krub(f.R)}</div><div class="d">${f.plan?pf+'% плана':'план не задан'}</div></div>
+ <div class="card kpi"><div class="l">Расходы</div><div class="v">${krub(f.E)}</div><div class="d">включая зарплату ${krub(f.expenses['Зарплата (из CRM)']||0)}</div></div>
+ <div class="card kpi"><div class="l">Прибыль</div><div class="v ${f.profit<0?'down':''}">${krub(f.profit)}</div><div class="d">рентабельность ${f.margin}%</div></div>
+ <div class="card kpi"><div class="l">Прогноз на месяц</div><div class="v">${krub(f.forecast)}</div><div class="d">${f.plan?pfc+'% плана · ':''}уже забронировано ${krub(f.booked_future)}</div></div></div>
+ <div class="card" style="margin-top:16px"><h3>План и факт<span class="r">${f.passed} из ${f.days} дней</span></h3>
+ <div style="position:relative;height:30px;background:var(--s3);border-radius:6px;overflow:hidden"><div style="position:absolute;inset:0 auto 0 0;width:${Math.min(100,f.plan?100*f.R/f.plan:0)}%;background:var(--brass);border-radius:0 4px 4px 0"></div>
+ <div style="position:absolute;top:0;bottom:0;left:${Math.min(100,f.plan?100*f.forecast/f.plan:0)}%;width:2px;background:var(--bone)" title="прогноз"></div><div style="position:absolute;top:0;bottom:0;left:${100*f.passed/f.days}%;width:2px;border-left:2px dashed rgba(236,230,217,.5)" title="сегодня"></div></div>
+ <div class="row muted" style="font-size:12px;margin-top:8px;justify-content:space-between"><span><i class="dot" style="background:var(--brass)"></i>факт ${rub(f.R)} · белая линия — прогноз ${rub(f.forecast)} · пунктир — прошло ${Math.round(100*f.passed/f.days)}% месяца</span>
+ <span class="row" style="gap:6px">план <input id="pl" type="number" value="${f.plan||''}" style="width:140px;padding:5px 8px"><button class="btn sm" id="ps">Сохранить</button></span></div></div>
+ <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Доходы</h3>${rev.map(([k,v])=>`<div class="hbar"><span>${esc(k)}</span><div class="tr"><div class="fl" style="width:${100*v/Math.max(...rev.map(r=>r[1]))}%;background:var(--c3)"></div></div><span class="num">${krub(v)}</span></div>`).join('')}<div class="sum big"><b>Итого</b><b>${rub(f.R)}</b></div></div>
+ <div class="card"><h3>Расходы</h3>${exp.map(([k,v])=>`<div class="hbar"><span>${esc(k)}</span><div class="tr"><div class="fl" style="width:${100*v/Math.max(1,exp[0][1])}%;background:var(--c2)"></div></div><span class="num">${krub(v)}</span></div>`).join('')||'<div class="muted">Расходов пока нет</div>'}<div class="sum big"><b>Итого</b><b>${rub(f.E)}</b></div></div></div>
+ <div class="card" style="margin-top:16px;overflow:auto"><h3>Журнал расходов<span class="r">зарплата считается автоматически из смен и процедур</span></h3><table class="tbl"><thead><tr><th>Дата</th><th>Статья</th><th>Комментарий</th><th class="num">Сумма</th><th></th></tr></thead><tbody>
+ ${f.list.map(e=>`<tr><td class="dim">${e.date.slice(8)}.${e.date.slice(5,7)}</td><td>${esc(e.cat)}</td><td class="dim">${esc(e.note||'')}${e.who=='склад'?' <span class="muted">· со склада</span>':''}</td><td class="num">${rub(e.amount)}</td><td class="num">${e.who!='склад'?`<button class="btn sm ghost" data-del="${e.id}">×</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Нет записей</td></tr>'}</tbody></table></div>`;
+ $('#mo').onchange=e=>{S.month=e.target.value;VIEWS.finance()};$('#ps').onclick=async()=>{await api('plan',{month:S.month,amount:+$('#pl').value});toast('План сохранён');VIEWS.finance()};
+ $$('[data-del]').forEach(b=>b.onclick=async()=>{await api('expenses',{delete:+b.dataset.del});VIEWS.finance()});
+ $('#ne').onclick=()=>{drawer(`<h2>Новый расход</h2><div class="grid" style="gap:12px;margin-top:18px"><label class="f">Дата<input type="date" id="ed" value="${S.meta.now.slice(0,10)}"></label>
+  <label class="f">Статья<select id="ec">${f.cats.filter(c=>!c.includes('из CRM')&&c!='Закупки склада').map(c=>`<option>${c}</option>`).join('')}</select></label><label class="f">Сумма, ₽<input id="ea" type="number"></label><label class="f">Комментарий<input id="en"></label>
+  <button class="btn pri" id="eok">Добавить</button><p class="muted" style="font-size:12px">Закупки склада и зарплата добавляются сами.</p></div>`);
+  $('#eok').onclick=async()=>{await api('expenses',{date:$('#ed').value,cat:$('#ec').value,amount:+$('#ea').value,note:$('#en').value});toast('Расход добавлен');closeDrawer();VIEWS.finance()}};
+};
+
+/* ---------- СООБЩЕНИЯ И ОТЗЫВЫ ---------- */
+VIEWS.messages=async()=>{
+ const d=await api('messages');const K={reminder:'Напоминание',review:'Просьба оценить',waitlist:'Лист ожидания',campaign:'Рассылка',admin:'Администратору'};const st=Object.fromEntries(d.stats.map(s=>[s.kind,s.n]));
+ $('#main').innerHTML=head('Сообщения и отзывы',`<button class="btn pri" id="cmp">+ Рассылка</button>`)+`
+ <div class="grid g4"><div class="card kpi"><div class="l">Средняя оценка, 30 дней</div><div class="v">${d.avg.a?String(d.avg.a).replace('.',','):'—'} ★</div><div class="d">${d.avg.n} оценок${d.avg.bad?' · низких '+d.avg.bad:''}</div></div>
+ <div class="card kpi"><div class="l">Напоминаний</div><div class="v">${st.reminder||0}</div><div class="d">за сутки до визита</div></div><div class="card kpi"><div class="l">Просьб оценить</div><div class="v">${st.review||0}</div><div class="d">через 2 часа после визита</div></div>
+ <div class="card kpi"><div class="l">Канал гостям</div><div class="v" style="font-size:22px;margin-top:12px">${d.sms?'SMS подключены':'SMS — подключить'}</div><div class="d">${S.demo?'в демо сообщения не уходят':'sms.ru, ~3–5 ₽ за SMS'}</div></div></div>
+ <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Отзывы гостей<span class="r">4–5★ приглашаем на Яндекс Карты, 1–3★ — администратору</span></h3><div style="max-height:560px;overflow:auto">
+ ${d.reviews.map(r=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="row" style="justify-content:space-between"><b style="font-weight:500;color:${r.rating<=3?'var(--bad)':'var(--brass)'}">${'★'.repeat(r.rating)}<span class="muted">${'★'.repeat(5-r.rating)}</span></b><span class="muted" style="font-size:12px">${r.at.slice(5,16)}</span></div>
+ <div style="font-size:13px;margin-top:3px">${esc(r.gname)} · ${esc(r.rname)}${r.rating<=3?' <span class="down">— передано администратору</span>':''}</div>${r.text?`<div class="dim" style="font-size:13px;margin-top:3px">«${esc(r.text)}»</div>`:''}</div>`).join('')||'<div class="muted">Пока нет</div>'}</div></div>
+ <div class="card"><h3>Журнал сообщений</h3><div style="max-height:560px;overflow:auto">${d.list.map(m=>`<div style="padding:9px 0;border-bottom:1px solid var(--line);font-size:12px"><div class="row" style="justify-content:space-between"><span><b style="font-weight:500">${K[m.kind]||m.kind}</b> · ${esc(m.channel)}${m.gname?' · '+esc(m.gname):''}</span><span class="muted">${m.at.slice(5)} · ${esc(m.status)}</span></div><div class="dim" style="margin-top:3px">${esc(m.text)}</div></div>`).join('')}</div></div></div>`;
+ $('#cmp').onclick=()=>{drawer(`<h2>Рассылка</h2><div class="grid" style="gap:12px;margin-top:18px"><label class="f">Кому<select id="sg"><option value="lost">Давно не были (45+ дней)</option><option value="vip">VIP: от 50 000 ₽</option><option value="bday">День рождения на неделе</option><option value="new">Новые гости</option><option value="">Все гости</option></select></label>
+  <div id="cnt" class="muted" style="font-size:12px"></div><label class="f">Текст ({имя} подставится)<textarea id="tx" rows="5">{имя}, давно не виделись! Дарим 10% на любое парение до конца месяца по промокоду ZIMA15. Носовихинские бани, +7 (495) 888-10-88</textarea></label>
+  <div class="muted" style="font-size:12px" id="ln"></div><button class="btn pri" id="go">Отправить</button>${S.demo?'<p class="muted" style="font-size:12px">Демо: сообщения попадут в журнал, но никому не уйдут.</p>':''}</div>`);
+  let ids=[];const upd=async()=>{const g=await api('guests?seg='+$('#sg').value);ids=g.map(x=>x.id);$('#cnt').textContent=`Получателей: ${ids.length}`};$('#sg').onchange=upd;upd();
+  const ln=()=>{const n=$('#tx').value.length;$('#ln').textContent=`${n} символов · ${Math.ceil(n/70)} SMS на гостя`};$('#tx').oninput=ln;ln();
+  $('#go').onclick=async()=>{const r=await api('campaign',{guests:ids,text:$('#tx').value});toast('Отправлено: '+r.sent);closeDrawer();VIEWS.messages()}};
+};
+
+/* ---------- НАСТРОЙКИ ---------- */
+VIEWS.rules=async()=>{
+ const d=await api('settings');const own=S.user.role=='owner';const WD=['пн','вт','ср','чт','пт','сб','вс'];const RL={owner:'Владелец',admin:'Администратор',banshchik:'Банщик / мастер'};
+ $('#main').innerHTML=head('Правила и доступ')+`<div class="grid g2">
+ <div class="card"><h3>Динамические цены<span class="r">скидка или наценка по часам</span></h3>${d.rules.map((r,i)=>`<div class="sum" style="align-items:center"><span><label class="row" style="gap:8px;flex-wrap:nowrap"><input type="checkbox" data-rule="${i}" ${r.on?'checked':''} ${own?'':'disabled'} style="width:auto"><b style="font-weight:500">${esc(r.name)}</b></label><span class="muted" style="font-size:12px">${r.days.map(x=>WD[x]).join(', ')} · ${r.from}:00–${r.to}:00 · ${r.kinds.includes('cabinet')?'бани и кабинеты':'бани'}</span></span><b class="${r.pct<0?'up':''}">${r.pct>0?'+':''}${r.pct}%</b></div>`).join('')}
+ ${own?`<div class="row" style="margin-top:12px;flex-wrap:nowrap"><input id="rn" placeholder="Название" style="flex:2"><select id="rd" style="flex:1"><option value="0,1,2,3,4">будни</option><option value="5,6">выходные</option><option value="4,5,6">пт–вс</option><option value="0,1,2,3,4,5,6">каждый день</option></select><input id="rf" type="number" value="10" style="width:60px"><input id="rt" type="number" value="15" style="width:60px"><input id="rp" type="number" value="-10" style="width:70px"><button class="btn sm" id="ra">+</button></div><p class="muted" style="font-size:12px;margin-top:6px">часы с — по, процент: −10 скидка, +10 наценка. Цена в онлайн-брони пересчитывается сразу.</p>`:''}
+ <h3 style="margin-top:24px">Отмена брони</h3><div class="sum"><span>Бесплатная отмена с возвратом предоплаты, не позже чем за</span><span class="row" style="gap:6px;flex-wrap:nowrap"><input id="ch" type="number" value="${d.cancel_hours}" style="width:70px;padding:5px 8px" ${own?'':'disabled'}> ч</span></div>
+ <p class="muted" style="font-size:12px;margin-top:6px">Гость отменяет сам по ссылке из SMS. Позже срока предоплата остаётся у бань. Возврат через ЮKassa — автоматически.</p>${own?'<button class="btn sm" id="chs" style="margin-top:8px">Сохранить</button>':''}</div>
+ <div class="card"><h3>Промокоды<span class="r">и «приведи друга»</span></h3><table class="tbl"><thead><tr><th>Код</th><th>Скидка</th><th>Для чего</th><th class="num">Исп.</th><th></th></tr></thead><tbody>${d.promos.map(p=>`<tr style="${p.active?'':'opacity:.4'}"><td><b style="font-weight:500">${esc(p.code)}</b></td><td>${p.pct}%</td><td class="dim" style="font-size:12px">${esc(p.note||'')}</td><td class="num">${p.uses}${p.max_uses?' / '+p.max_uses:''}</td><td class="num"><button class="btn sm ghost" data-tg="${esc(p.code)}">${p.active?'выкл':'вкл'}</button></td></tr>`).join('')}</tbody></table>
+ <div class="row" style="margin-top:12px;flex-wrap:nowrap"><input id="pc" placeholder="КОД" style="flex:1"><input id="pp" type="number" value="10" style="width:70px"><input id="pn" placeholder="для чего" style="flex:2"><button class="btn sm" id="pa">+</button></div>
+ <p class="muted" style="font-size:12px;margin-top:6px">Гость вводит код в онлайн-брони. По коду «приведи друга» другу скидка, а пригласившему — бонусы 5% с визита друга.</p></div></div>
+ <div class="card" style="margin-top:16px"><h3>Доступ сотрудников<span class="r">логин и пароль у каждого</span></h3>${d.users.length?`<table class="tbl"><thead><tr><th>Логин</th><th>Имя</th><th>Роль</th><th></th></tr></thead><tbody>${d.users.map(u=>`<tr style="${u.active?'':'opacity:.4'}"><td>${esc(u.login)}</td><td>${esc(u.name)}</td><td class="dim">${RL[u.role]}</td><td class="num">${own?`<button class="btn sm ghost" data-pw='${JSON.stringify(u)}'>сменить пароль</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="muted" style="font-size:13px">В демо вход по выбору роли. В боевой версии у каждого свой логин.</div>'}
+ ${own?`<div class="row" style="margin-top:12px;flex-wrap:nowrap"><input id="ul" placeholder="логин (латиницей)"><input id="un" placeholder="имя"><select id="ur" style="width:190px"><option value="admin">Администратор</option><option value="banshchik">Банщик / мастер</option><option value="owner">Владелец</option></select><select id="us" style="width:190px"><option value="">— сотрудник —</option>${d.staff.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select><input id="up" type="password" placeholder="пароль от 8 символов" autocomplete="new-password"><button class="btn sm" id="ua">+</button></div>`:''}</div>`;
+ const saveRules=async r=>{await api('settings',{rules:r});toast('Цены обновлены');VIEWS.rules()};
+ $$('[data-rule]').forEach(c=>c.onchange=()=>{d.rules[c.dataset.rule].on=c.checked;saveRules(d.rules)});
+ if($('#ra'))$('#ra').onclick=()=>{if(!$('#rn').value)return;d.rules.push({name:$('#rn').value,days:$('#rd').value.split(',').map(Number),from:+$('#rf').value,to:+$('#rt').value,pct:+$('#rp').value,kinds:['bath','cabinet'],on:true});saveRules(d.rules)};
+ if($('#chs'))$('#chs').onclick=async()=>{await api('settings',{cancel_hours:+$('#ch').value});toast('Сохранено')};
+ $$('[data-tg]').forEach(b=>b.onclick=async()=>{await api('promos',{toggle:b.dataset.tg});VIEWS.rules()});
+ $('#pa').onclick=async()=>{try{await api('promos',{code:$('#pc').value,pct:+$('#pp').value,note:$('#pn').value});toast('Промокод создан');VIEWS.rules()}catch(e){toast(e)}};
+ if($('#ua'))$('#ua').onclick=async()=>{try{await api('users',{login:$('#ul').value,name:$('#un').value,role:$('#ur').value,staff_id:+$('#us').value||null,password:$('#up').value});toast('Доступ создан');VIEWS.rules()}catch(e){toast(e)}};
+ $$('[data-pw]').forEach(b=>b.onclick=async()=>{const u=JSON.parse(b.dataset.pw);const pw=prompt('Новый пароль для '+u.login+' (от 8 символов)');if(pw)try{await api('users',{...u,password:pw});toast('Пароль изменён')}catch(e){toast(e)}});
+};
+
 boot();
 </script>
 </body>
