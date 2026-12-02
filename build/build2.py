@@ -19,7 +19,7 @@ _H = SD["hall"]
 def _nb(v): return f"{int(v):,}".replace(",", "\u00a0")
 TOK = dict(_H); TOK.update(per_hour=_H["per_min"] * 60, extraGuest=SD["extraGuest"], cabGuest=SD["cabGuest"], chan=SD["chan"]["price"], chan_hour=SD["chan"]["hourExtra"],
            chan_hours=SD["chan"]["hours"], chan_cap=SD["chan"]["cap"], bath_min=min(x["price"] for x in SD["baths"] if x.get("kind") == "bath"),
-           rit_min=min(x["price"] for x in SD["rituals"]), pmin=min(_H["lgot"], _H["wd_before16"]), parenie_min=min(x["price"] for x in SD["rituals"] if x.get("g") == "Парение" and x["price"] >= 2000) if any(x.get("g") == "Парение" for x in SD["rituals"]) else 0,
+           rit_min=min(x["price"] for x in SD["rituals"]), pmin=min(_H["lgot"], _H["wd_after16"]), parenie_min=min(x["price"] for x in SD["rituals"] if x.get("g") == "Парение" and x["price"] >= 2000) if any(x.get("g") == "Парение" for x in SD["rituals"]) else 0,
            massage_min=min([x["price"] for x in SD["rituals"] if x.get("g") in ("Массаж", "Мойки")] or [0]))
 def tokens(s):
     s = re.sub(r"\{\{P:(\w+)\}\}", lambda m: _nb(TOK[m.group(1)]) + "\u00a0₽", s)
@@ -68,7 +68,7 @@ def hours_fix(s):
         s = s.replace(a, b)
     return s
 def site_data_js():
-    d = {"hall": {"weekday": {"4h": [_H["wd_before16"], _H["wd_after16"]], "unlim": _H["wd_unlim"]}, "weekend": {"4h": _H["we_4h"], "unlim": _H["we_unlim"]}, "vip": _H["vip"], "child": _H["child"], "lgot": _H["lgot"], "svo": [_H["svo_wd"], _H["svo_we"]]},
+    d = {"hall": {"weekday": {"4h": [_H["wd_after16"], _H["wd_after16"]], "unlim": _H["wd_unlim"]}, "weekend": {"4h": _H["we_4h"], "unlim": _H["we_unlim"]}, "vip": _H["vip"], "child": _H["child"], "lgot": _H["lgot"], "svo": [_H["svo_wd"], _H["svo_we"]]},
          "baths": SD["baths"], "extraGuest": SD["extraGuest"], "cabGuest": SD["cabGuest"], "minHours": SD["minHours"], "chan": SD["chan"]["price"], "rituals": SD["rituals"], "extras": SD["extras"], "goods": SD.get("goods", []), "veniki": SD.get("veniki_note", {}), "chanInfo": SD["chan"]}
     return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
 def sched_js():
@@ -199,7 +199,7 @@ ORG = {
     "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "10:00", "closes": "23:00"}],
     "sameAs": [YA_ORG, TG], "hasMenu": SITE + "menu/", "areaServed": [{"@type": "City", "name": n} for n in ["Железнодорожный", "Балашиха", "Кучино", "Москва"]], "slogan": "Пар на дровах, травы и тишина",
     "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": n, "value": True} for n in ["Русская парная", "Финская сауна", "Хаммам", "Бассейн", "Купели", "Ресторан", "Парковка", "Барбершоп", "Автомойка"]],
-    "makesOffer": [{"@type": "Offer", "name": n, "price": p, "priceCurrency": "RUB"} for n, p in [("Входной билет 4 часа, будни до 16:00", _H["wd_before16"]), ("Входной билет 4 часа, будни после 16:00", _H["wd_after16"]), ("Входной билет 4 часа, выходные", _H["we_4h"]), ("Безлимит, будни", _H["wd_unlim"]), ("VIP-тариф", _H["vip"]), ("Молодильный чан", SD["chan"]["price"])]
+    "makesOffer": [{"@type": "Offer", "name": n, "price": p, "priceCurrency": "RUB"} for n, p in [("Входной билет 3 часа, будни", _H["wd_after16"]), ("Входной билет 3 часа, выходные", _H["we_4h"]), ("Безлимит, будни", _H["wd_unlim"]), ("VIP-тариф", _H["vip"]), ("Молодильный чан", SD["chan"]["price"])]
                    + [(x["name"], x["price"]) for x in SD["rituals"] if x.get("top")] + [(("Аренда бани «" + x["name"] + "», в час") if x.get("kind") == "bath" else ("Кабинет «" + x["name"] + "», " + str(x.get("pkg", 4)) + " часа"), x["price"]) for x in SD["baths"]]],
 }
 FAQLD = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
@@ -310,7 +310,7 @@ def pic(k, alt, cls=""):
     return f'<img src="../img/{k}-s.webp?v={VER[k]}" srcset="../img/{k}-s.webp?v={VER[k]} 800w, ../img/{k}.webp?v={VER[k]} 1600w" sizes="(max-width:760px) 100vw, 360px" width="{w}" height="{h}" alt="{esc(alt)}" loading="lazy" decoding="async">'
 
 BATHS = [(x["id"], x["name"], x["img"], x["price"], x["base"], x["cap"], x["badge"], x["d"]) for x in SD["baths"] if x.get("kind") == "bath"]
-CABS = [(x["id"], x["name"], x["img"], x["price"], x["base"], x["base"], x["badge"], x["d"].split(" До ")[0] + f" {_nb(x['price'])}\u00a0₽ за {x.get('pkg', 4)} часа, далее {_nb(x.get('hourExtra', 0))}\u00a0₽ за час.") for x in SD["baths"] if x.get("kind") == "cab"]
+CABS = [(x["id"], x["name"], x["img"], x["price"], x["base"], x["base"], x["badge"], x["d"].split(" До ")[0] + f" {_nb(x['price'])}\u00a0₽ за {x.get('pkg', 3)} часа, далее {_nb(x.get('hourExtra', 0))}\u00a0₽ за час.") for x in SD["baths"] if x.get("kind") == "cab"]
 INSIDE = [("x-provans-in", "Прованс: комната отдыха"), ("x-provans-in2", "Прованс: диваны и зона отдыха"), ("x-provans-hall", "Прованс: коридор"),
           ("x-taiga-vat", "Таёжная: купель на улице"), ("x-fin-in", "Финская: комната отдыха"), ("x-fin-in2", "Финская: резные двери"),
           ("x-bavaria-sign", "Баварский домик: вход"), ("img-bavaria", "Баварский домик: зона отдыха"), ("x-hata-in", "Казачья хата: печь и роспись"), ("img-hata", "Казачья хата: вход")]
@@ -322,7 +322,7 @@ def inside_html():
         out.append(f'<figure style="margin:0;display:grid;gap:8px"><div style="border-radius:14px;overflow:hidden;aspect-ratio:4/3">{im}</div><figcaption style="font-size:14px;color:var(--bone-dim)">{c}</figcaption></figure>')
     return '<div class="grid">' + "".join(out) + "</div>"
 def cards(items, frm=False):
-    return '<div class="grid">' + "".join(f'<article class="card">{pic(img, f"{n} — {badge.lower()}, Носовихинские бани")}<div><span class="mono">{badge}</span><h3>{n}</h3><p>{d}</p><p>{"До " + str(cap) + " гостей. Входной билет оплачивается отдельно." if frm else "До " + str(base) + " гостей в тарифе, максимум " + str(cap) + ". Аренда от 3 часов."}</p><span class="price">{price:,} ₽ <small style="font-size:16px;color:var(--bone-dim)">{"за 4 часа" if frm else "в час"}</small></span></div></article>'.replace(",", " ") for _, n, img, price, base, cap, badge, d in items) + "</div>"
+    return '<div class="grid">' + "".join(f'<article class="card">{pic(img, f"{n} — {badge.lower()}, Носовихинские бани")}<div><span class="mono">{badge}</span><h3>{n}</h3><p>{d}</p><p>{"До " + str(cap) + " гостей. Входной билет оплачивается отдельно." if frm else "До " + str(base) + " гостей в тарифе, максимум " + str(cap) + ". Аренда от 3 часов."}</p><span class="price">{price:,} ₽ <small style="font-size:16px;color:var(--bone-dim)">{"за 3 часа" if frm else "в час"}</small></span></div></article>'.replace(",", " ") for _, n, img, price, base, cap, badge, d in items) + "</div>"
 
 page("bani/", "Аренда бани и кабинета в Железнодорожном | Носовихинские бани",
      "Аренда отдельной бани в Железнодорожном (Балашиха): Прованс с бассейном, Таёжная, Финская сауна и кабинеты Баварский домик и Казачья хата. От 3 часов, до 10 гостей.",
@@ -330,7 +330,7 @@ page("bani/", "Аренда бани и кабинета в Железнодор
      '<p class="lead">Своя парная, зона отдыха и тишина только для вашей компании. Аренда от 3 часов, каждый гость сверх тарифа — 1 000 ₽ в час. При аренде бани действует безлимит на посещение общего комплекса для вашей компании уточняйте у администратора.</p>'.replace(" При аренде бани действует безлимит на посещение общего комплекса для вашей компании уточняйте у администратора.", "") +
      "<h2>Отдельные бани</h2>" + cards(BATHS) + "<h2>Кабинеты</h2>" + cards(CABS, True) + "<h2>Как выглядит внутри</h2>" + inside_html(), "Отдельные бани")
 
-tar = [("Будни, до 16:00", "4 часа", _H["wd_before16"]), ("Будни, после 16:00", "4 часа", _H["wd_after16"]), ("Будни", "безлимит", _H["wd_unlim"]), ("Выходные и праздники", "4 часа", _H["we_4h"]), ("Выходные и праздники", "безлимит", _H["we_unlim"]),
+tar = [("Будни", "3 часа", _H["wd_after16"]), ("Будни", "безлимит", _H["wd_unlim"]), ("Выходные и праздники", "3 часа", _H["we_4h"]), ("Выходные и праздники", "безлимит", _H["we_unlim"]),
        ("VIP-тариф", "безлимит, парение со льдом, мойка берёзовым веником, спортивный массаж 40 мин, травяной чай", _H["vip"]),
        ("Льготный (пенсионеры 60+, инвалиды 1 гр.)", "будни 10:00–15:00", _H["lgot"]), ("Участникам СВО", "будни / выходные", f"{_nb(_H['svo_wd'])} / {_nb(_H['svo_we'])}"), ("Дети 7–12 лет", "с родителем", _H["child"]), ("Дети до 7 лет", "с родителем", "бесплатно")]
 fmt = lambda v: _nb(v) + "\u00a0₽" if isinstance(v, int) else (v + ("\u00a0₽" if v[0].isdigit() else ""))
@@ -339,11 +339,11 @@ svc = [(x["name"] + (" (" + x["g"].lower() + ")" if x.get("g") == "Парени�
       [(e["name"], e.get("note", ""), e["price"]) for e in SD["extras"] if e.get("price")] + \
       [("Молодильный чан «Изобилие трав»", f"до {SD['chan']['hours']} часов, до {SD['chan']['cap']} человек; далее {_nb(SD['chan']['hourExtra'])}\u00a0₽/час", SD["chan"]["price"])]
 tab2 = '<table><thead><tr><th>Услуга</th><th>Описание</th><th>Цена</th></tr></thead><tbody>' + "".join(f"<tr><td>{a}</td><td>{b}</td><td><b>{fmt(c)}</b></td></tr>" for a, b, c in svc) + "</tbody></table>"
-tab3 = '<table><thead><tr><th>Баня или кабинет</th><th>Гостей</th><th>Цена</th></tr></thead><tbody>' + "".join(f"<tr><td>{n}</td><td>{base} в тарифе / до {cap}</td><td><b>{fmt(price)}</b> в час</td></tr>" for k, n, _, price, base, cap, _, _ in BATHS) + "".join(f"<tr><td>{n}</td><td>до {cap}, сверх — {_nb(SD['cabGuest'])}\u00a0₽/чел.</td><td><b>{fmt(price)}</b> за 4 часа</td></tr>" for k, n, _, price, base, cap, _, _ in CABS) + "</tbody></table><p class=\"note\">В аренду кабинетов входной билет не входит, льготы на кабинеты не распространяются.</p>"
+tab3 = '<table><thead><tr><th>Баня или кабинет</th><th>Гостей</th><th>Цена</th></tr></thead><tbody>' + "".join(f"<tr><td>{n}</td><td>{base} в тарифе / до {cap}</td><td><b>{fmt(price)}</b> в час</td></tr>" for k, n, _, price, base, cap, _, _ in BATHS) + "".join(f"<tr><td>{n}</td><td>до {cap}, сверх — {_nb(SD['cabGuest'])}\u00a0₽/чел.</td><td><b>{fmt(price)}</b> за 3 часа</td></tr>" for k, n, _, price, base, cap, _, _ in CABS) + "</tbody></table><p class=\"note\">В аренду кабинетов входной билет не входит, льготы на кабинеты не распространяются.</p>"
 page("ceny/", "Цены на баню в Железнодорожном и Балашихе — от {{P:pmin}} | Носовихинские бани",
-     "Цены Носовихинских бань: входной билет на 4 часа от {{P:wd_before16}}, безлимит {{P:wd_unlim}}, VIP {{P:vip}}, льготы, детский тариф, отдельные бани от {{P:bath_min}} в час, парение и массаж.",
+     "Цены Носовихинских бань: входной билет на 3 часа от {{P:wd_after16}}, безлимит {{P:wd_unlim}}, VIP {{P:vip}}, льготы, детский тариф, отдельные бани от {{P:bath_min}} в час, парение и массаж.",
      "Цены <em>и тарифы</em>",
-     '<p class="lead">Входной билет в общий зал действует 4 часа. Каждая минута сверх тарифа — 15 ₽. Вторник — женский день, остальные дни — мужские.</p><h2>Общий зал</h2>' + tab + "<h2>Отдельные бани и кабинеты</h2>" + tab3 + '<p>Аренда от 3 часов. Гость сверх тарифа — 1 000 ₽ в час.</p><h2>Парение, массаж и чан</h2>' + tab2, "Цены")
+     '<p class="lead">Входной билет в общий зал действует 3 часа. Каждая минута сверх тарифа — {{P:per_min}} ({{P:per_hour}} в час). Вторник — женский день, остальные дни — мужские.</p><h2>Общий зал</h2>' + tab + "<h2>Отдельные бани и кабинеты</h2>" + tab3 + '<p>Аренда от 3 часов. Гость сверх тарифа — {{P:extraGuest}} в час.</p><h2>Парение, массаж и чан</h2>' + tab2, "Цены")
 
 SWD = [(x["time"], x["name"]) for x in SD["schedule"]["weekday"]]
 SWE = [(x["time"], x["name"]) for x in SD["schedule"]["weekend"]]
@@ -378,7 +378,7 @@ page("zhenskiy-den/", "Женский день в бане — Железнод�
      "Женский день в Носовихинских банях, Балашиха: каждый вторник общий зал, русская парная, хаммам, бассейн и коллективные пары только для женщин. Билет от {{P:wd_before16}}.",
      "Женский день <em>по вторникам</em>",
      '<p class="lead">Каждый вторник весь общий зал работает только для женщин: русская парная на дровах, финская сауна, хаммам, тёплый бассейн, купели и коллективные пары с травами.</p>'
-     '<h2>Сколько стоит</h2><table><tbody><tr><td>Билет на 4 часа, до 16:00</td><td><b>{{P:wd_before16}}</b></td></tr><tr><td>Билет на 4 часа, после 16:00</td><td><b>{{P:wd_after16}}</b></td></tr><tr><td>Безлимит</td><td><b>{{P:wd_unlim}}</b></td></tr><tr><td>Льготный (пенсионеры 60+, инвалиды 1 гр.), 10:00–15:00</td><td><b>{{P:lgot}}</b></td></tr></tbody></table>'
+     '<h2>Сколько стоит</h2><table><tbody><tr><td>Билет на 3 часа</td><td><b>{{P:wd_after16}}</b></td></tr><tr><td>Безлимит</td><td><b>{{P:wd_unlim}}</b></td></tr><tr><td>Льготный (пенсионеры 60+, инвалиды 1 гр.), 10:00–15:00</td><td><b>{{P:lgot}}</b></td></tr></tbody></table>'
      '<h2>Коллективные пары во вторник</h2><div class="panel">' + wd + '</div>'
      '<h2>Что важно знать</h2><ul><li>Работаем с 10:00 до 23:00, приходите на пар за 10 минут до начала.</li><li>Посещение однополое: в женский день в общий зал проходят только женщины, в том числе дети — только девочки.</li><li>Дети до 14 лет — только в сопровождении взрослых.</li><li>Парение с банщиком, мойки и массаж можно добавить при записи.</li></ul>',
      "Женский день", ld_extra=({"@type": "Event", "name": "Женский день в Носовихинских банях", "eventSchedule": {"@type": "Schedule", "byDay": "https://schema.org/Tuesday", "startTime": "10:00", "endTime": "23:00", "repeatFrequency": "P1W"}, "location": {"@id": SITE + "#org"}, "organizer": {"@id": SITE + "#org"}},))
