@@ -2039,7 +2039,7 @@ $("#svcCards").innerHTML = DATA.rituals.filter(r => r.top).map(r => `
       <p>Горячая вода с луговыми травами под открытым небом.</p>
       <div class="facts"><span class="fact">до 8 человек</span><span class="fact">только по записи</span></div>
       <div class="card-foot">
-        <div class="price-line"><b>${rub(DATA.chan)}</b><span>до 4 часов</span></div>
+        <div class="price-line"><b>${rub(DATA.chan)}</b><span>до ${DATA.chanInfo.hours} часов</span></div>
         <button class="btn solid" data-book="chan" data-cursor>Забронировать <span class="arr">→</span></button>
       </div>
     </div>
@@ -2056,11 +2056,12 @@ document.addEventListener("pointermove", e => { const c = e.target.closest && e.
 const SCHED = __SCHED__;
 
 const HERBS = __HERBS__;
+const schedFor = d => SCHED[d === 0 || d === 6 ? "we" : "wd"].filter(s => d !== 3 || s[0] >= "14:00"); // в среду открываемся в 14:00
 const herbOf = s => HERBS[s[1] + (s[2] ? " " + s[2] : "")] || "";
 function renderSched() {
   const box = $("#sched3"); if (!box) return;
   const n = mskNow(), d = n.getDay(), wk = d === 0 || d === 6, mins = n.getHours() * 60 + n.getMinutes();
-  const list = SCHED[wk ? "we" : "wd"], tm = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+  const list = schedFor(d), tm = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
   const nextI = list.findIndex(s => tm(s[0]) > mins), nowI = list.findIndex(s => mins >= tm(s[0]) && mins < tm(s[0]) + 20);
   const nm = s => `${s[1]}${s[2] ? ` <small>${s[2]}</small>` : ""}`;
   const day = n.toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" });
@@ -2072,7 +2073,7 @@ function renderSched() {
       <div><div class="sn-time">${s[0]}</div><div class="sn-name">${s[1]}${s[2] ? " " + s[2] : ""}<span class="sn-desc">${herbOf(s)}</span><small>${nowI >= 0 ? `Сейчас идёт: ${list[nowI][1]}${list[nowI][2] ? " " + list[nowI][2] : ""}` : "Коллективное парение в общем зале"}</small></div></div>
       <button class="btn solid" data-book data-cursor>Записаться на пар <span class="arr">→</span></button>`;
   } else {
-    const td = (d + 1) % 7, tw = td === 0 || td === 6, f = SCHED[tw ? "we" : "wd"][0];
+    const td = (d + 1) % 7, f = schedFor(td)[0];
     card = `<div class="sn-top"><span class="mono">На сегодня всё</span><span class="sn-badge">завтра</span></div>
       <div><div class="sn-time">${f[0]}</div><div class="sn-name">${f[1]}<small>Первый пар завтра. ${nowI >= 0 ? "Последнее парение идёт прямо сейчас." : "Сегодняшние парения закончились."}</small></div></div>
       <button class="btn solid" data-book data-cursor>Записаться на завтра <span class="arr">→</span></button>`;
@@ -2083,14 +2084,14 @@ function renderSched() {
 }
 renderSched(); setInterval(renderSched, 60000);
 function navSteam() {
-  const n = mskNow(), d = n.getDay(), wk = d === 0 || d === 6, mins = n.getHours() * 60 + n.getMinutes(), list = SCHED[wk ? "we" : "wd"];
+  const n = mskNow(), d = n.getDay(), wk = d === 0 || d === 6, mins = n.getHours() * 60 + n.getMinutes(), list = schedFor(d);
   const tm = x => { const [h, m] = x.split(":").map(Number); return h * 60 + m; }, nm = s => s[1] + (s[2] ? " " + s[2] : "");
   const nowI = list.findIndex(s => mins >= tm(s[0]) && mins < tm(s[0]) + 20), nextI = list.findIndex(s => tm(s[0]) > mins);
   const L = $("#navSteamL"), T = $("#navSteamT"), box = $("#navSteam"); if (!L) return;
   const M = $("#navSteamM");
   if (nowI >= 0) { L.textContent = "Сейчас пар"; T.textContent = nm(list[nowI]); M.textContent = "Сейчас · " + list[nowI][1]; box.classList.add("live"); }
   else if (nextI >= 0) { L.textContent = "Пар в " + list[nextI][0]; T.textContent = nm(list[nextI]); M.textContent = list[nextI][0] + " · " + list[nextI][1]; box.classList.remove("live"); }
-  else { const tw = (d + 1) % 7, f = SCHED[tw === 0 || tw === 6 ? "we" : "wd"][0]; L.textContent = "Завтра в " + f[0]; T.textContent = nm(f); M.textContent = "Завтра " + f[0] + " · " + f[1]; box.classList.remove("live"); }
+  else { const f = schedFor((d + 1) % 7)[0]; L.textContent = "Завтра в " + f[0]; T.textContent = nm(f); M.textContent = "Завтра " + f[0] + " · " + f[1]; box.classList.remove("live"); }
   box.title = "Расписание паров на сегодня";
 }
 navSteam(); setInterval(navSteam, 30000);
@@ -3259,7 +3260,7 @@ function price() {
       add(`${b.name}: ${S.hours} ч × ${rub(b.price)}`, b.price * S.hours);
       const ex = Math.max(0, S.adults - b.base); if (ex) add(`Доп. гости: ${ex} × ${S.hours} ч`, ex * DATA.extraGuest * S.hours);
     }
-  } else if (S.type === "chan") add("Молодильный чан «Изобилие трав», до 4 часов", DATA.chan);
+  } else if (S.type === "chan") add(`Молодильный чан «Изобилие трав», до ${DATA.chanInfo.hours} часов`, DATA.chan);
   else if (S.type === "ritual" && S.ritual) { const r = DATA.rituals.find(x => x.id === S.ritual); if (r) add(S.adults > 1 ? `${r.name} × ${S.adults}` : r.name, r.price * S.adults); }
   Object.entries(S.rit).forEach(([id, n]) => { const r = DATA.rituals.find(x => x.id === id); if (r && n > 0) add(n > 1 ? `${r.name} × ${n}` : r.name, r.price * n); });
   S.extras.forEach(id => { const e = DATA.extras.find(x => x.id === id); if (e.price) add(e.name, e.price); else L.push([e.name, 0]); });
@@ -3335,8 +3336,8 @@ function view1() {
 }
 function view2() {
   const slots = []; for (let t = 10; t <= 21.5; t += .5) slots.push(`${String(Math.floor(t)).padStart(2, "0")}:${t % 1 ? "30" : "00"}`);
-  const isB = S.type === "bath", lastStart = isB ? 23 - S.hours : 21.5;
-  const slotHtml = slots.map(s => { const [a, b] = s.split(":").map(Number), t = a + b / 60, busy = slotBusy(S.date, key(), s) || t > lastStart; return `<button class="slot ${S.time === s ? "sel" : ""}" ${busy ? "disabled" : ""} data-time="${s}">${s}</button>`; }).join("");
+  const isB = S.type === "bath", lastStart = isB ? 23 - S.hours : 21.5, firstStart = S.date && S.date.getDay() === 3 ? 14 : 10;
+  const slotHtml = slots.map(s => { const [a, b] = s.split(":").map(Number), t = a + b / 60, busy = slotBusy(S.date, key(), s) || t > lastStart || t < firstStart; return `<button class="slot ${S.time === s ? "sel" : ""}" ${busy ? "disabled" : ""} data-time="${s}">${s}</button>`; }).join("");
   const cnt = (k, l, sub, max) => `<div class="counter"><div><span>${l}</span>${sub ? `<small>${sub}</small>` : ""}</div><div class="cnt"><button data-dec="${k}" ${S[k] <= 0 ? "disabled" : ""} aria-label="Меньше">−</button><output>${S[k]}</output><button data-inc="${k}" ${S[k] >= max ? "disabled" : ""} aria-label="Больше">+</button></div></div>`;
   const cap = capOf();
   let g = S.type === "ritual" ? cnt("adults", "Сколько человек на процедуру", "каждому — своя процедура", cap)

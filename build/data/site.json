@@ -97,7 +97,7 @@
  "minHours": 3,
  "chan": {
   "price": 10000,
-  "hours": 4,
+  "hours": 3,
   "cap": 8,
   "hourExtra": 2000
  },

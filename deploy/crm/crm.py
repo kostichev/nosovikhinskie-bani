@@ -250,8 +250,8 @@ def overlaps(resource_id, start, end, skip=0):
 
 
 def day_hours(date):
-    wk = dt.datetime.strptime(date, "%Y-%m-%d").weekday() >= 5
-    return (9 if wk else 10), 23
+    wd = dt.datetime.strptime(date, "%Y-%m-%d").weekday()
+    return (9 if wd >= 5 else 14 if wd == 2 else 10), 23  # сб–вс с 9, среда с 14
 
 
 def find_guest(name, phone, source="Сайт"):
